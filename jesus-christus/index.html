@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Jesus Christus · Übungsseite</title>
+<style>
+:root{
+  --bg:#f6f4ef;--card:#fff;--soft:#fbfaf7;--ink:#16161d;--mut:#64636c;--line:#e7e3da;--line2:#d8d3c7;
+  --acc:#2b5f8e;--acc2:#1f4a72;--accSoft:#e6eef7;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f6f4efe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "jesus-christus-gi24",
+  subject: "Religion · GI24",
+  title: "Jesus Christus",
+  intro: "Wer war Jesus von Nazareth – und warum glauben Christinnen und Christen, dass er der Christus ist? Übe Leben, Botschaft, Tod und Auferstehung in drei Stufen. Dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Viel Erfolg beim Üben!",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Grundwissen sicher üben",      xp:10, icon:"🌱"},
+    standard: {name:"Standard", text:"Zusammenhänge verstehen",      xp:15, icon:"⚡"},
+    profi:    {name:"Profi",    text:"Deuten und einordnen",         xp:20, icon:"🏆"}
+  },
+  missions: [
+    { id:"leben", icon:"🧭", title:"Leben & Umwelt", sub:"Herkunft · Zeit · Orte",
+      basis:[
+        {type:"gap", q:"Jesus wuchs in der Stadt ___ in Galiläa auf.", a:["Nazareth","Nazaret"], hint:"Deshalb heißt er „Jesus von …“.", explain:"Jesus stammt aus Nazareth in Galiläa."},
+        {type:"choice", q:"Nach den Evangelien von Matthäus und Lukas wurde Jesus geboren in …", options:["Jerusalem","Bethlehem","Rom"], a:1, hint:"Die „Stadt Davids“.", explain:"Matthäus und Lukas nennen Bethlehem als Geburtsort."},
+        {type:"truefalse", q:"Jesus war Jude.", a:true, hint:"Denk an seine Familie und den Tempel in Jerusalem.", explain:"Richtig: Jesus lebte als Jude, betete im Tempel und lehrte in Synagogen."},
+        {type:"choice", q:"Wer taufte Jesus im Jordan?", options:["Petrus","Johannes der Täufer","Paulus"], a:1, hint:"Er trägt die Taufe schon im Namen.", explain:"Johannes der Täufer taufte Jesus im Jordan."},
+        {type:"gap", q:"Jesus berief ___ Jünger (Apostel) in seinen engsten Kreis.", a:["12","zwölf"], hint:"So viele wie die Stämme Israels.", explain:"Zwölf Apostel – ein Zeichen für das ganze Volk Israel."},
+        {type:"choice", q:"Welche Weltmacht herrschte zur Zeit Jesu über Palästina?", options:["Das Römische Reich","Das Perserreich","Ägypten"], a:0, hint:"Pontius Pilatus war ihr Statthalter.", explain:"Palästina stand unter römischer Herrschaft."}
+      ],
+      standard:[
+        {type:"choice", q:"Welchen Beruf hatte Jesus wahrscheinlich, bevor er öffentlich auftrat?", options:["Fischer","Bauhandwerker / Zimmermann","Zöllner"], a:1, hint:"Wie sein Vater Josef (griech. téktōn).", explain:"Mk 6,3 nennt Jesus téktōn – Bauhandwerker, oft als Zimmermann übersetzt."},
+        {type:"truefalse", q:"Jesus wurde genau im Jahr 0 geboren.", a:false, hint:"Ein Jahr 0 gibt es in unserer Zeitrechnung gar nicht.", explain:"Ein Jahr 0 gibt es nicht; Forschende datieren die Geburt meist auf etwa 7–4 v. Chr."},
+        {type:"gap", q:"Der See, an dem Jesus viel wirkte und Fischer berief, heißt See ___.", a:["Genezareth","Genezaret"], hint:"Auch „See von Galiläa“ genannt.", explain:"Am See Genezareth berief Jesus u. a. Petrus und Andreas."},
+        {type:"choice", q:"Welche jüdische Gruppe legte besonderen Wert auf das genaue Befolgen der Tora im Alltag und diskutierte oft mit Jesus?", options:["Pharisäer","Zeloten","Essener"], a:0, hint:"Ihr Name bedeutet „die Abgesonderten“.", explain:"Die Pharisäer – Jesus stand ihnen in vielem nahe, stritt aber z. B. über den Sabbat."},
+        {type:"sort", q:"Bringe die Stationen in die Reihenfolge der Evangelien.", items:["Geburt in Bethlehem","Kindheit in Nazareth","Taufe im Jordan","Wirken in Galiläa","Einzug in Jerusalem"], hint:"Vom Anfang bis zur letzten Reise.", explain:"Geburt → Nazareth → Taufe → Galiläa → Jerusalem."},
+        {type:"truefalse", q:"Jesus hat selbst keine Schriften hinterlassen.", a:true, hint:"Wer hat die Evangelien geschrieben?", explain:"Richtig: Alles, was wir wissen, stammt von anderen – vor allem aus den Evangelien."}
+      ],
+      profi:[
+        {type:"choice", q:"Welcher nichtchristliche Autor erwähnt Jesus bzw. „Christus“ im Zusammenhang mit seiner Hinrichtung unter Pilatus?", options:["Tacitus","Homer","Platon"], a:0, hint:"Ein römischer Geschichtsschreiber (ca. 116 n. Chr.).", explain:"Tacitus (Annalen 15,44) – dazu der jüdische Historiker Flavius Josephus."},
+        {type:"gap", q:"Die Evangelien nach Markus, Matthäus und Lukas nennt man die ___ Evangelien, weil man sie nebeneinander „zusammenschauen“ kann.", a:["synoptischen","synoptische"], hint:"Griech. synopsis = Zusammenschau.", explain:"Synoptiker: Mk, Mt, Lk ähneln sich stark im Aufbau."},
+        {type:"choice", q:"Welches Evangelium gilt als das älteste?", options:["Johannes","Markus","Matthäus"], a:1, hint:"Matthäus und Lukas haben es als Vorlage benutzt.", explain:"Markus entstand um 70 n. Chr. und diente Mt und Lk als Quelle."},
+        {type:"truefalse", q:"Die Evangelien sind vor allem neutrale Biografien im heutigen Sinn.", a:false, hint:"Was wollen die Verfasser vermitteln?", explain:"Sie sind Glaubenszeugnisse: Sie erzählen von Jesus, um zum Glauben an ihn einzuladen."},
+        {type:"sort", q:"Sortiere die Evangelien nach ihrer vermuteten Entstehung (früh → spät).", items:["Markus","Matthäus / Lukas","Johannes"], hint:"Das Johannesevangelium ist das jüngste.", explain:"Mk (~70) → Mt/Lk (~80–90) → Joh (~90–100 n. Chr.)."},
+        {type:"choice", q:"Was meint die Forschung mit dem „historischen Jesus“?", options:["Jesus, wie man ihn mit geschichtswissenschaftlichen Methoden rekonstruiert","Den Jesus aus Hollywood-Filmen","Jesus als Kind"], a:0, hint:"Gegenüber steht der „geglaubte Christus“.", explain:"Historischer Jesus = geschichtlich rekonstruierbar; Christus des Glaubens = wie Christen ihn bekennen."}
+      ]},
+    { id:"botschaft", icon:"🌾", title:"Botschaft & Taten", sub:"Reich Gottes · Gleichnisse · Wunder",
+      basis:[
+        {type:"gap", q:"Im Mittelpunkt von Jesu Predigt stand das Reich ___.", a:["Gottes"], hint:"Auch „Himmelreich“ genannt.", explain:"Das Reich Gottes – Gottes gute Herrschaft, die schon anbricht."},
+        {type:"choice", q:"Was ist ein Gleichnis?", options:["Ein Gebet","Eine Bildgeschichte, die etwas über Gott erklärt","Ein Gesetz"], a:1, hint:"Etwas Bekanntes steht für etwas Unbekanntes.", explain:"Gleichnisse vergleichen Alltagsbilder mit dem Reich Gottes."},
+        {type:"truefalse", q:"Im Gleichnis vom barmherzigen Samariter hilft ein Priester dem Verletzten.", a:false, hint:"Wer geht vorbei – wer hilft?", explain:"Priester und Levit gehen vorbei; der Samariter, ein Fremder, hilft (Lk 10)."},
+        {type:"gap", q:"Das wichtigste Gebot ist für Jesus die Liebe zu Gott und die ___liebe.", a:["Nächsten","Nächstenliebe"], hint:"„… wie dich selbst.“", explain:"Doppelgebot der Liebe: Gott lieben und den Nächsten wie sich selbst."},
+        {type:"choice", q:"Welches Gebet hat Jesus seinen Jüngern beigebracht?", options:["Das Vaterunser","Das Ave Maria","Das Glaubensbekenntnis"], a:0, hint:"Es beginnt mit „Vater unser im Himmel“.", explain:"Das Vaterunser (Mt 6 / Lk 11)."},
+        {type:"truefalse", q:"Jesus wandte sich besonders Armen, Kranken und Ausgegrenzten zu.", a:true, hint:"Denk an Zöllner, Aussätzige, Kinder.", explain:"Richtig: Er aß mit Zöllnern und „Sündern“ und heilte Kranke."}
+      ],
+      standard:[
+        {type:"choice", q:"In welcher Rede stehen die Seligpreisungen („Selig, die arm sind vor Gott …“)?", options:["Bergpredigt","Abschiedsrede","Pfingstpredigt"], a:0, hint:"Jesus spricht auf einem Berg (Mt 5–7).", explain:"Die Seligpreisungen eröffnen die Bergpredigt."},
+        {type:"gap", q:"„Liebt eure ___ und betet für die, die euch verfolgen.“ (Mt 5,44)", a:["Feinde"], hint:"Das Gegenteil von Freunden.", explain:"Feindesliebe – eine der radikalsten Forderungen Jesu."},
+        {type:"truefalse", q:"Im Gleichnis vom verlorenen Sohn bestraft der Vater den heimkehrenden Sohn.", a:false, hint:"Was lässt der Vater ausrichten?", explain:"Der Vater läuft ihm entgegen und feiert ein Fest – Bild für Gottes Barmherzigkeit (Lk 15)."},
+        {type:"choice", q:"Was soll das Gleichnis vom Senfkorn zeigen?", options:["Gottes Reich beginnt klein und wird groß","Man soll gesund essen","Nur Bauern kommen in den Himmel"], a:0, hint:"Kleinstes Samenkorn – großer Strauch.", explain:"Unscheinbarer Anfang, große Wirkung: So wächst das Reich Gottes."},
+        {type:"choice", q:"Wie deuten die Evangelien Jesu Heilungswunder vor allem?", options:["Als Zaubertricks","Als Zeichen, dass Gottes Reich anbricht","Als Werbung für Ärzte"], a:1, hint:"Sie werden auch „Zeichen“ genannt.", explain:"Wunder sind Zeichen: Gottes heilvolle Herrschaft wird spürbar."},
+        {type:"truefalse", q:"Jesus heilte am Sabbat und geriet deswegen in Streit.", a:true, hint:"„Der Sabbat ist für den Menschen da …“", explain:"Richtig (z. B. Mk 3): Für Jesus geht das Wohl des Menschen vor."}
+      ],
+      profi:[
+        {type:"choice", q:"Was bedeutet „Das Reich Gottes ist schon da und kommt doch noch“?", options:["Es ist bereits angebrochen, aber noch nicht vollendet","Es existiert gar nicht","Es kommt erst nach dem Tod jedes Einzelnen"], a:0, hint:"Stichwort: „schon jetzt – noch nicht“.", explain:"Präsentische und futurische Eschatologie: angebrochen in Jesus, vollendet in der Zukunft."},
+        {type:"gap", q:"Die „Goldene Regel“: „Alles, was ihr wollt, dass euch die Menschen tun, das sollt auch ihr ihnen ___.“", a:["tun"], hint:"Ein ganz kurzes Verb.", explain:"Mt 7,12 – eine Regel, die es ähnlich in vielen Religionen gibt."},
+        {type:"truefalse", q:"Jesus wollte mit der Bergpredigt das jüdische Gesetz (Tora) abschaffen.", a:false, hint:"Lies Mt 5,17.", explain:"„Ich bin nicht gekommen, aufzuheben, sondern zu erfüllen.“ Er legt die Tora radikal aus."},
+        {type:"choice", q:"Warum provozierte das gemeinsame Essen Jesu mit Zöllnern?", options:["Zöllner galten als Kollaborateure der Römer und als unrein","Zöllner durften kein Brot essen","Es war ein Feiertag"], a:0, hint:"Für wen arbeiteten die Zöllner?", explain:"Tischgemeinschaft hieß Annahme – auch von Menschen, die als Sünder ausgegrenzt waren."},
+        {type:"sort", q:"Ordne das Gleichnis vom verlorenen Sohn (Lk 15).", items:["Der Sohn verlangt sein Erbe","Er verprasst alles in der Fremde","Er hütet Schweine und bereut","Er kehrt heim","Der Vater feiert ein Fest"], hint:"Weggehen – Absturz – Umkehr – Annahme.", explain:"Erbe → Verschwendung → Reue → Heimkehr → Fest."},
+        {type:"choice", q:"Was meint der Begriff „Umkehr“ (griech. metanoia) bei Jesus?", options:["Den Weg zurückgehen","Ein neues Denken und Leben, ausgerichtet auf Gott","Eine Strafe"], a:1, hint:"Wörtlich: Umdenken.", explain:"Metanoia = Sinneswandel; „Kehrt um und glaubt an das Evangelium“ (Mk 1,15)."}
+      ]},
+    { id:"ostern", icon:"✝️", title:"Passion & Ostern", sub:"Tod · Auferstehung · Pfingsten",
+      basis:[
+        {type:"gap", q:"Am Abend vor seinem Tod feierte Jesus mit den Jüngern das letzte ___.", a:["Abendmahl"], hint:"Brot und Wein.", explain:"Das letzte Abendmahl – Ursprung von Eucharistie/Abendmahl."},
+        {type:"choice", q:"Welcher Jünger verriet Jesus?", options:["Petrus","Judas Iskariot","Johannes"], a:1, hint:"Für 30 Silberlinge.", explain:"Judas Iskariot lieferte Jesus aus."},
+        {type:"choice", q:"Welcher römische Statthalter verurteilte Jesus zum Tod?", options:["Herodes","Pontius Pilatus","Kaiser Augustus"], a:1, hint:"Er steht auch im Glaubensbekenntnis.", explain:"„… gelitten unter Pontius Pilatus“."},
+        {type:"truefalse", q:"Jesus starb durch Kreuzigung, eine römische Hinrichtungsart.", a:true, hint:"Darum ist das Kreuz Zeichen der Christen.", explain:"Richtig: Die Kreuzigung war eine römische Strafe, v. a. für Aufrührer und Sklaven."},
+        {type:"choice", q:"Was feiern Christinnen und Christen an Ostern?", options:["Jesu Geburt","Jesu Auferstehung","Die Taufe Jesu"], a:1, hint:"Das Grab ist leer.", explain:"Ostern ist das Fest der Auferstehung – das wichtigste christliche Fest."},
+        {type:"gap", q:"Nach christlichem Glauben ist Jesus am ___ Tag nach seinem Tod auferstanden.", a:["dritten","3.","3"], hint:"Freitag → Sonntag.", explain:"„Am dritten Tage auferstanden von den Toten.“"}
+      ],
+      standard:[
+        {type:"sort", q:"Ordne die Feiertage der Karwoche und Osterzeit.", items:["Palmsonntag","Gründonnerstag","Karfreitag","Ostersonntag","Pfingsten"], hint:"Pfingsten ist 50 Tage nach Ostern.", explain:"Einzug → Abendmahl → Tod → Auferstehung → Geist."},
+        {type:"choice", q:"Was erinnert der Palmsonntag?", options:["Jesu Einzug in Jerusalem","Jesu Geburt","Die Himmelfahrt"], a:0, hint:"Die Menschen breiten Zweige aus.", explain:"Jesus zieht auf einem Esel in Jerusalem ein, umjubelt mit „Hosianna“."},
+        {type:"gap", q:"Im Garten ___ betete Jesus in Todesangst, bevor er verhaftet wurde.", a:["Gethsemane","Getsemani","Gethsemani"], hint:"Am Ölberg.", explain:"Gethsemane am Ölberg: „Nicht mein, sondern dein Wille geschehe.“"},
+        {type:"truefalse", q:"Petrus hat Jesus nach dessen Verhaftung dreimal verleugnet.", a:true, hint:"„Bevor der Hahn kräht …“", explain:"Richtig – und wurde später trotzdem zum Fels der Kirche."},
+        {type:"choice", q:"Wer fand nach den Evangelien als Erste das leere Grab?", options:["Frauen, u. a. Maria Magdalena","Die Hohepriester","Pilatus"], a:0, hint:"Sie wollten den Leichnam salben.", explain:"Frauen um Maria Magdalena sind die ersten Zeuginnen der Auferstehung."},
+        {type:"choice", q:"Was feiern Christen an Pfingsten?", options:["Das Kommen des Heiligen Geistes","Jesu Taufe","Das Ende der Fastenzeit"], a:0, hint:"Feuerzungen und viele Sprachen (Apg 2).", explain:"Pfingsten: Sendung des Heiligen Geistes – „Geburtstag der Kirche“."}
+      ],
+      profi:[
+        {type:"choice", q:"Warum ließen die Römer Jesus wahrscheinlich hinrichten?", options:["Er galt als politischer Unruhestifter („König der Juden“)","Er hatte Steuern hinterzogen","Er war römischer Soldat"], a:0, hint:"Lies die Kreuzesinschrift (INRI).", explain:"INRI = „Jesus von Nazareth, König der Juden“ – der Vorwurf war politisch."},
+        {type:"truefalse", q:"Das Neue Testament macht „die Juden“ insgesamt für Jesu Tod verantwortlich – so lehren es die Kirchen heute.", a:false, hint:"Denk an das Zweite Vatikanische Konzil (Nostra aetate, 1965).", explain:"Die Kirchen lehnen eine Kollektivschuld der Juden ausdrücklich ab; Antijudaismus wurde als schwere Schuld erkannt."},
+        {type:"choice", q:"Wie deutet Paulus den Tod Jesu in 1 Kor 15,3?", options:["„gestorben für unsere Sünden“","als zufälliges Unglück","als Strafe für Jesu eigene Schuld"], a:0, hint:"Stellvertretung.", explain:"Paulus deutet den Tod als Hingabe „für uns“ – ein Kern christlicher Erlösungslehre."},
+        {type:"gap", q:"Die Erzählung von Jesu Leiden und Sterben heißt ___geschichte.", a:["Passions","Passionsgeschichte"], hint:"Lat. passio = Leiden.", explain:"Passionsgeschichte – sie macht einen großen Teil jedes Evangeliums aus."},
+        {type:"choice", q:"Was bezeugen die Ostererzählungen vor allem?", options:["Jesu Tod ist nicht das Ende – Gott hat ihn auferweckt","Jesus war nur scheintot","Die Jünger haben den Leichnam versteckt"], a:0, hint:"Ein Glaubensbekenntnis, kein medizinischer Bericht.", explain:"Die Auferstehung wird als Handeln Gottes bezeugt – sie ist Grund des christlichen Glaubens."},
+        {type:"sort", q:"Ordne nach Apostelgeschichte und Evangelien.", items:["Kreuzigung","Grablegung","Leeres Grab","Erscheinungen vor den Jüngern","Himmelfahrt (40 Tage)","Pfingsten (50 Tage)"], hint:"Himmelfahrt kommt vor Pfingsten.", explain:"Tod → Grab → leeres Grab → Erscheinungen → Himmelfahrt → Pfingsten."}
+      ]},
+    { id:"christus", icon:"👑", title:"Wer ist Jesus?", sub:"Titel · Bekenntnis · Religionen",
+      basis:[
+        {type:"choice", q:"„Christus“ ist ursprünglich …", options:["Jesu Nachname","ein Titel: „der Gesalbte“","der Name seines Vaters"], a:1, hint:"Hebräisch: Messias.", explain:"Christus (griech.) = Messias (hebr.) = der Gesalbte."},
+        {type:"gap", q:"Das hebräische Wort für „der Gesalbte“ lautet ___.", a:["Messias","Maschiach"], hint:"Beginnt mit M.", explain:"Messias – der erwartete Retter Israels."},
+        {type:"truefalse", q:"Der Name „Jesus“ bedeutet „Gott rettet“.", a:true, hint:"Hebräisch Jeschua / Josua.", explain:"Richtig: Jeschua = „JHWH ist Rettung“."},
+        {type:"choice", q:"Was bekennen Christinnen und Christen über Jesus?", options:["Er ist Gottes Sohn","Er war nur ein Märchenheld","Er war ein römischer Kaiser"], a:0, hint:"Steht im Glaubensbekenntnis.", explain:"„… an Jesus Christus, seinen eingeborenen Sohn, unsern Herrn“."},
+        {type:"choice", q:"Welches Symbol nutzten frühe Christen als Geheimzeichen?", options:["Den Fisch","Den Halbmond","Den Davidstern"], a:0, hint:"Griech. ICHTHYS.", explain:"ICHTHYS = Jesus Christus, Gottes Sohn, Retter."},
+        {type:"truefalse", q:"Weihnachten feiert die Geburt Jesu.", a:true, hint:"25. Dezember.", explain:"Richtig – Gott wird Mensch (Inkarnation)."}
+      ],
+      standard:[
+        {type:"gap", q:"Dass Gott in Jesus Mensch geworden ist, nennt man Menschwerdung oder In___.", a:["karnation","Inkarnation"], hint:"Lat. caro = Fleisch.", explain:"Inkarnation = „Fleischwerdung“ (Joh 1,14)."},
+        {type:"choice", q:"Was bedeutet das Fischsymbol ICHTHYS?", options:["Jesus Christus, Gottes Sohn, Retter","Liebe, Glaube, Hoffnung","Petrus war Fischer"], a:0, hint:"Ein Akrostichon aus fünf griechischen Wörtern.", explain:"I-CH-TH-Y-S: Iesous Christos Theou Yios Soter."},
+        {type:"choice", q:"Wie sieht der Islam Jesus (Isa)?", options:["Als bedeutenden Propheten, nicht als Gottes Sohn","Als Gott","Er kommt im Islam nicht vor"], a:0, hint:"Er wird im Koran oft erwähnt.", explain:"Im Koran ist Isa ein großer Prophet, von Maria geboren – aber nicht Gottes Sohn."},
+        {type:"truefalse", q:"Im Judentum gilt Jesus als der erwartete Messias.", a:false, hint:"Worauf warten viele Juden noch?", explain:"Das Judentum sieht in Jesus nicht den Messias; viele sehen ihn als jüdischen Lehrer."},
+        {type:"choice", q:"Welches Bekenntnis legt Jesus im Markusevangelium ein römischer Hauptmann am Kreuz in den Mund?", options:["„Wahrhaftig, dieser Mensch war Gottes Sohn!“","„Er war ein Prophet.“","„Er war unschuldig.“"], a:0, hint:"Ausgerechnet ein Heide (Mk 15,39).", explain:"Höhepunkt des Markusevangeliums: Ein Nichtjude erkennt Jesus als Gottes Sohn."},
+        {type:"sort", q:"Sortiere die Feste im Kirchenjahr ab Advent.", items:["Advent","Weihnachten","Karfreitag","Ostern","Pfingsten"], hint:"Das Kirchenjahr beginnt mit dem Advent.", explain:"Advent → Weihnachten → Karfreitag → Ostern → Pfingsten."}
+      ],
+      profi:[
+        {type:"choice", q:"Was legte das Konzil von Chalcedon (451) über Jesus fest?", options:["Er ist wahrer Gott und wahrer Mensch – „unvermischt und ungetrennt“","Er war nur Mensch","Er war nur Gott in Menschengestalt"], a:0, hint:"Zwei Naturen in einer Person.", explain:"Zwei-Naturen-Lehre: ganz Gott und ganz Mensch."},
+        {type:"gap", q:"Das Konzil von ___ (325) bekannte Jesus als „wesensgleich“ mit dem Vater.", a:["Nicäa","Nizäa","Nicaea"], hint:"Stadt in der heutigen Türkei (Iznik).", explain:"Nicäa 325 – gegen Arius, der Jesus für ein Geschöpf hielt."},
+        {type:"choice", q:"Welche Lehre beschreibt den einen Gott als Vater, Sohn und Heiligen Geist?", options:["Trinität (Dreieinigkeit)","Monotheismus der Götter","Polytheismus"], a:0, hint:"Lat. trinitas.", explain:"Trinität: ein Gott in drei Personen."},
+        {type:"truefalse", q:"Der Titel „Menschensohn“ ist im Markusevangelium die häufigste Selbstbezeichnung Jesu.", a:true, hint:"Er stammt aus dem Buch Daniel (Dan 7).", explain:"Richtig – ein vielschichtiger Titel zwischen Niedrigkeit und endzeitlichem Richter."},
+        {type:"choice", q:"Was unterscheidet „Jesus“ von „Christus“ im Sinne von Name und Bekenntnis?", options:["„Jesus“ ist der Name, „Christus“ ein Glaubensbekenntnis","Beide sind Vornamen","„Christus“ ist der Familienname"], a:0, hint:"„Jesus ist der Christus“ ist ein Satz des Glaubens.", explain:"Wer „Jesus Christus“ sagt, bekennt: Jesus ist der Messias."},
+        {type:"choice", q:"Was heißt „Nachfolge Jesu“ für Christen heute am ehesten?", options:["Sich an Jesu Botschaft orientieren – z. B. Nächstenliebe, Gerechtigkeit, Vergebung","Nach Israel auswandern","Nur sonntags beten"], a:0, hint:"„Folge mir nach!“", explain:"Nachfolge = das eigene Leben an Jesu Wort und Beispiel ausrichten."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"Steckbrief", rows:[["Name","Jesus (hebr. Jeschua = „Gott rettet“)"],["Herkunft","Bethlehem / aufgewachsen in Nazareth (Galiläa)"],["Lebenszeit","ca. 7–4 v. Chr. bis ca. 30 n. Chr."],["Umwelt","Jude im römisch besetzten Palästina"],["Quellen","v. a. die vier Evangelien; außerdem Tacitus, Josephus"]]},
+    {title:"Botschaft", rows:[["Reich Gottes","Gottes gute Herrschaft – schon angebrochen, noch nicht vollendet"],["Gleichnisse","Bildgeschichten: Samariter, verlorener Sohn, Senfkorn"],["Bergpredigt","Seligpreisungen, Feindesliebe, Vaterunser, Goldene Regel"],["Doppelgebot","Gott lieben – den Nächsten lieben wie dich selbst"],["Wunder","Zeichen für das anbrechende Reich Gottes"]]},
+    {title:"Passion & Ostern", rows:[["Palmsonntag","Einzug in Jerusalem"],["Gründonnerstag","Letztes Abendmahl, Gethsemane, Verhaftung"],["Karfreitag","Verurteilung durch Pilatus, Kreuzigung (INRI)"],["Ostern","Auferstehung – leeres Grab, Frauen als erste Zeuginnen"],["Himmelfahrt / Pfingsten","40 / 50 Tage nach Ostern – Heiliger Geist"]]},
+    {title:"Wer ist Jesus?", rows:[["Christus","griech. = Messias (hebr.) = der Gesalbte"],["Sohn Gottes","Bekenntnis der Christen; Menschwerdung = Inkarnation"],["Nicäa 325 / Chalcedon 451","wesensgleich mit dem Vater · wahrer Gott und wahrer Mensch"],["Judentum","jüdischer Lehrer, nicht der Messias"],["Islam","Isa – großer Prophet, nicht Gottes Sohn"]]}
+  ],
+  wrongMsgs: ["Knapp daneben – schau dir den Tipp an!","Fast! Versuch’s noch einmal.","Kein Problem – Fehler sind zum Lernen da.","Nicht ganz. Du schaffst das!","Lies die Aufgabe noch einmal in Ruhe."],
+  rightMsgs: ["Richtig! 🎉","Stark! 💪","Genau so! ✅","Super gemacht! ⭐","Volltreffer! 🎯"],
+  levelNames: ["Suchende:r","Entdecker:in","Kenner:in","Erzähler:in","Expert:in","Theolog:in","Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#4b3fd9","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
