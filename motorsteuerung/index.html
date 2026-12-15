@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="de">
+<head><script src="/warp-in.js?v=5"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  ÜBUNGSSEITEN-VORLAGE – Hinweis für Claude:
+  Eine einzige Datei, läuft ohne Server, ohne Konto, ohne Internet-Dienste (Fortschritt im Browser gespeichert).
+  ALLE Inhalte stehen im Block CONFIG weiter unten. Für eine neue Übungsseite normalerweise nur CONFIG austauschen
+  (Titel, Fach, Klasse, Themen, Aufgaben, Spickzettel, Texte) und die Farben in :root anpassen.
+  Die Beispielinhalte („Einheiten & Umrechnen“) sind nur ein Platzhalter – komplett ersetzen.
+  Details: ANLEITUNG-FUER-CLAUDE.txt
+-->
+<title>Diagnose-Werkstatt Motorsteuerung · Übungsseite</title>
+<style>
+:root{
+  --bg:#f2f6fb;--card:#fff;--soft:#f6f9fd;--ink:#14202e;--mut:#5a6878;--line:#dde6f0;--line2:#c8d5e4;
+  --acc:#1d5fbf;--acc2:#154a97;--accSoft:#e5eefb;--ok:#14855a;--okSoft:#e3f5ec;--bad:#c2410c;--badSoft:#fff0e6;
+  --gold:#b7791f;--goldSoft:#fff6df;--r:16px;
+  --serif:Georgia,"Times New Roman",serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans)}
+button{font:inherit;cursor:pointer;color:inherit}
+h1,h2,h3{font-family:var(--serif);letter-spacing:-.01em;margin:0}
+.wrap{width:min(1080px,calc(100% - 32px));margin:0 auto}
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* App-Leiste: Level, XP, Serie, Abzeichen */
+.appbar{position:sticky;top:0;z-index:20;background:#f2f6fbe8;backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.appbarIn{display:flex;align-items:center;gap:12px;min-height:64px}
+.brand{font:700 18px var(--serif);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand small{display:block;font:600 12px var(--sans);color:var(--mut)}
+.hud{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.hudItem{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;white-space:nowrap}
+.hudItem b{font-weight:800}
+.lvlBar{width:60px;height:6px;border-radius:9px;background:var(--line);overflow:hidden}.lvlBar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+
+/* Startbereich */
+.hero{padding:44px 0 10px}
+.eyebrow{font-weight:700;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--acc)}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.05;margin:8px 0 10px}
+.hero p{font-size:18px;color:var(--mut);max-width:640px;margin:0}
+.section{margin-top:34px}
+.section h2{font-size:26px;margin-bottom:4px}
+.section>p{margin:0 0 16px;color:var(--mut)}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.level{text-align:left;background:var(--card);border:2px solid var(--line);border-radius:var(--r);padding:16px 18px;transition:.15s}
+.level:hover{transform:translateY(-1px);border-color:var(--line2)}
+.level.active{border-color:var(--acc);background:var(--accSoft)}
+.level b{display:block;font-size:18px}.level span{color:var(--mut);font-size:14px}
+.missions{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.mission{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;transition:.15s}
+.mission:hover{transform:translateY(-1px);border-color:var(--line2);box-shadow:0 6px 18px #0000000d}
+.mIcon{font-size:28px;width:44px;height:44px;display:grid;place-items:center;background:var(--soft);border-radius:12px}
+.mission b{display:block;font-size:16px}.mission small{color:var(--mut)}
+.ring{--p:0;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--ok) calc(var(--p)*1%),var(--line) 0);display:grid;place-items:center}
+.ring:after{content:attr(data-t);width:32px;height:32px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:11px;font-weight:800}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.btn{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line2);background:var(--card);font-weight:700}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff}.btn.primary:hover{background:var(--acc2)}
+.btn.ghost{background:transparent}
+
+/* Spiel */
+.game{scroll-margin-top:80px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px;margin:28px 0;box-shadow:0 10px 30px #00000010}
+.gameHead{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.gameHead h2{font-size:28px}.gameHead .meta{color:var(--mut);font-size:14px}
+.dots{display:flex;gap:6px;margin:4px 0 18px}.dots i{flex:1;height:7px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:#f0a37a}.dots i.now{background:var(--acc)}
+.promptCard{background:var(--soft);border:1px solid var(--line);border-radius:18px;padding:28px 22px;text-align:center}
+.typeTag{display:inline-block;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);background:var(--accSoft);border-radius:99px;padding:3px 10px;margin-bottom:12px}
+.prompt{font-size:22px;line-height:1.5}
+.blank{width:150px;font:inherit;font-size:20px;text-align:center;border:none;border-bottom:3px solid var(--acc);background:transparent;padding:2px 6px;outline:none}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:18px}
+.choice{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:12px 14px;font-weight:600;text-align:left}
+.choice:hover{border-color:var(--line2)}.choice.sel{border-color:var(--acc);background:var(--accSoft)}
+.choice.right{border-color:var(--ok);background:var(--okSoft)}.choice.wrong{border-color:var(--bad);background:var(--badSoft)}
+.sortList{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:16px auto 0}
+.sortItem{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:8px 10px;text-align:left}
+.sortItem span{flex:1;font-weight:600}.sortItem button{border:1px solid var(--line);background:var(--soft);border-radius:8px;width:34px;height:30px}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.feedback{min-height:54px;margin-top:16px;border-radius:14px;padding:12px 16px;font-weight:600;display:none}
+.feedback.ok{display:block;background:var(--okSoft);color:var(--ok)}
+.feedback.bad{display:block;background:var(--badSoft);color:var(--bad)}
+.feedback.info{display:block;background:var(--goldSoft);color:var(--gold)}
+.feedback small{display:block;font-weight:500;color:var(--ink);margin-top:4px}
+.result{text-align:center;padding:10px 0}
+.stars{font-size:46px;letter-spacing:6px;margin:6px 0}
+.result h2{font-size:32px}.result p{color:var(--mut)}
+
+/* Abzeichen + Toast + Konfetti */
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.badge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+.badge .e{font-size:30px}.badge b{display:block;font-size:14px}.badge small{color:var(--mut);font-size:12px}
+.badge.locked{opacity:.35;filter:grayscale(1)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(120px);background:var(--ink);color:#fff;border-radius:14px;padding:12px 18px;font-weight:700;box-shadow:0 10px 30px #0004;transition:transform .35s;z-index:50}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;width:9px;height:14px;z-index:60;pointer-events:none;animation:fall 1.6s ease-in forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:.6}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.25)}100%{transform:scale(1)}}.pop{animation:pop .4s}
+
+/* Spickzettel */
+.cheat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px 22px}
+.cheat h3{font-size:18px;margin:14px 0 6px}.cheat h3:first-child{margin-top:0}
+.cheat table{width:100%;border-collapse:collapse;font-size:15px}.cheat td,.cheat th{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+.cheat th{background:var(--soft)}
+footer{color:var(--mut);font-size:13px;text-align:center;padding:40px 0 30px}
+@media(max-width:720px){.levels{grid-template-columns:1fr}.hud .lbl{display:none}.game{padding:18px}.prompt{font-size:19px}.brand small{display:none}}
+@media print{.appbar,.hero,.section:not(.printMe),.game,footer,.tools,.noPrint{display:none!important}body{background:#fff}.cheat{border:none;padding:0}}
+</style>
+</head>
+<body>
+
+<header class="appbar"><div class="wrap appbarIn">
+  <div class="brand" id="brand">Übungsseite<small></small></div>
+  <div class="hud">
+    <div class="hudItem" title="Dein Level">🎖️ <span class="lbl">Level</span> <b id="lvl">1</b><div class="lvlBar"><i id="lvlBar"></i></div></div>
+    <div class="hudItem" title="Erfahrungspunkte">⭐ <b id="xp">0</b><span class="lbl">XP</span></div>
+    <div class="hudItem" title="Richtige Antworten in Folge">🔥 <b id="streak">0</b></div>
+    <div class="hudItem" title="Abzeichen">🏅 <b id="badgeCount">0</b></div>
+  </div>
+</div></header>
+
+<main class="wrap">
+  <section class="hero" id="hero">
+    <div class="eyebrow" id="eyebrow"></div>
+    <h1 id="title"></h1>
+    <p id="intro"></p>
+  </section>
+
+  <section class="section">
+    <h2>1 · Wähle deinen Schwierigkeitsgrad</h2>
+    <p>Du kannst jederzeit wechseln. Höhere Stufen bringen mehr XP.</p>
+    <div class="levels" id="levels"></div>
+  </section>
+
+  <section class="section" id="missionSection">
+    <h2>2 · Wähle eine Mission</h2>
+    <p>Jede Mission hat <span id="roundLen">5</span> Aufgaben. Der Ring zeigt, wie viel du auf dieser Stufe schon geschafft hast.</p>
+    <div class="missions" id="missions"></div>
+    <div class="tools">
+      <button class="btn" id="cheatBtn">📄 Spickzettel ansehen</button>
+      <button class="btn ghost" id="resetBtn">↺ Fortschritt zurücksetzen</button>
+    </div>
+  </section>
+
+  <section class="game" id="game" hidden aria-live="polite"></section>
+
+  <section class="section">
+    <h2>Deine Abzeichen</h2>
+    <p>Sammle sie alle!</p>
+    <div class="badges" id="badges"></div>
+  </section>
+
+  <section class="section printMe" id="cheatSection" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px">
+      <h2 id="cheatTitle">Spickzettel</h2>
+      <button class="btn noPrint" onclick="window.print()">🖨️ Drucken</button>
+    </div>
+    <div class="cheat" id="cheat"></div>
+  </section>
+</main>
+<footer id="footer"></footer>
+<div class="toast" id="toast"></div>
+
+<script>
+/* =====================================================================
+   CONFIG – HIER alle Inhalte anpassen (Claude: nur diesen Block ersetzen)
+   Aufgabentypen:
+     {type:"gap",    q:"Text mit ___ Lücke", a:["Lösung","Alternative"], hint:"Tipp", explain:"Erklärung"}
+     {type:"choice", q:"Frage", options:["A","B","C"], a:0, hint:"…", explain:"…"}      (a = Index der richtigen Option)
+     {type:"truefalse", q:"Aussage", a:true, hint:"…", explain:"…"}
+     {type:"sort",   q:"Bringe in die richtige Reihenfolge", items:["1.","2.","3."], hint:"…", explain:"…"} (items in RICHTIGER Reihenfolge)
+   Jede Mission hat Aufgaben für die Stufen basis / standard / profi (je mind. so viele wie roundLength).
+   ===================================================================== */
+const CONFIG = {
+  storageKey: "motorsteuerung-kfz",
+  subject: "KFZ-Technik · Motorsteuerung",
+  title: "Diagnose-Werkstatt Motorsteuerung",
+  intro: "Willkommen in der Diagnose-Werkstatt! Lies Sensoren, steuere Aktoren, regle das Gemisch und finde Fehler wie ein Profi. Mit Tipps, Erklärungen und Abzeichen – dein Fortschritt wird auf diesem Gerät gespeichert.",
+  teacher: "Gute Fahrt beim Üben!",
+  roundLength: 5,
+  levels: {
+    basis:    {name:"Basis",    text:"Lehrling: Grundlagen sicher üben",     xp:10, icon:"🔧"},
+    standard: {name:"Standard", text:"Geselle: typische Werkstattfälle",      xp:15, icon:"⚙️"},
+    profi:    {name:"Profi",    text:"Meister: knifflige Diagnosen",         xp:20, icon:"🏁"}
+  },
+  missions: [
+    { id:"eva", icon:"🧠", title:"Das Steuergerät", sub:"EVA-Prinzip · Kennfelder · Signale",
+      basis:[
+        {type:"sort", q:"Bringe das EVA-Prinzip in die richtige Reihenfolge.", items:["Eingabe (Sensoren)","Verarbeitung (Steuergerät)","Ausgabe (Aktoren)"], hint:"E – V – A", explain:"Sensoren liefern Signale, das Steuergerät verarbeitet sie, Aktoren setzen die Befehle um."},
+        {type:"choice", q:"Was macht ein Sensor?", options:["Er wandelt eine physikalische Größe in ein elektrisches Signal um","Er führt einen Befehl des Steuergeräts aus","Er speichert Fehlercodes"], a:0, hint:"Sensoren „fühlen“.", explain:"Ein Sensor erfasst z. B. Temperatur oder Drehzahl und macht daraus ein elektrisches Signal."},
+        {type:"choice", q:"Was macht ein Aktor?", options:["Er misst die Motortemperatur","Er setzt elektrische Befehle in eine Bewegung oder Wirkung um","Er versorgt das Steuergerät mit Strom"], a:1, hint:"Aktor kommt von „agieren“ – handeln.", explain:"Aktoren (z. B. Einspritzventil, Zündspule) führen die Befehle des Steuergeräts aus."},
+        {type:"gap", q:"Das Motorsteuergerät wird in der Werkstatt oft kurz ___ genannt.", a:["MSG","ECU","Motorsteuergerät"], hint:"Drei Buchstaben, deutsch oder englisch.", explain:"MSG = Motorsteuergerät, englisch ECU (Engine Control Unit)."},
+        {type:"truefalse", q:"Ein Einspritzventil ist ein Sensor.", a:false, hint:"Misst es etwas – oder tut es etwas?", explain:"Falsch: Das Einspritzventil ist ein Aktor, es spritzt Kraftstoff ein."},
+        {type:"truefalse", q:"Viele Sensoren werden vom Steuergerät mit 5 V Referenzspannung versorgt.", a:true, hint:"Typischer Wert für Sensorversorgung.", explain:"Richtig: Die meisten Sensoren erhalten 5 V Referenzspannung vom Steuergerät."}
+      ],
+      standard:[
+        {type:"choice", q:"Ein Kennfeld im Steuergerät ist …", options:["eine gespeicherte Tabelle, die z. B. aus Drehzahl und Last einen Sollwert liefert","ein Anzeigefeld im Kombiinstrument","ein Stecker am Steuergerät"], a:0, hint:"Denk an eine Tabelle mit zwei Eingangsgrößen.", explain:"Im Kennfeld sind Sollwerte (z. B. Zündzeitpunkt) für jede Kombination aus Drehzahl und Last gespeichert."},
+        {type:"choice", q:"Welche beiden Hauptgrößen bestimmen den Betriebspunkt des Motors?", options:["Drehzahl und Last","Öltemperatur und Tankinhalt","Batteriespannung und Uhrzeit"], a:0, hint:"Wie schnell dreht er – und wie stark wird er belastet?", explain:"Drehzahl und Last (z. B. Luftmasse) sind die Hauptsteuergrößen."},
+        {type:"truefalse", q:"Bei einer Regelung wird das Ergebnis zurückgemeldet und mit dem Sollwert verglichen.", a:true, hint:"Regelkreis = geschlossener Kreis.", explain:"Richtig: Regelung hat eine Rückmeldung (z. B. Lambdasonde). Eine Steuerung hat keine."},
+        {type:"choice", q:"Welches Beispiel ist eine Regelung?", options:["Lambdaregelung","Einspritzung nach Kennfeld ohne Rückmeldung","Zündung nach fester Tabelle"], a:0, hint:"Wo wird das Ergebnis gemessen und zurückgemeldet?", explain:"Die Lambdasonde misst das Ergebnis im Abgas – das Steuergerät korrigiert. Das ist ein Regelkreis."},
+        {type:"gap", q:"Steuergeräte im Fahrzeug tauschen Daten meist über den ___-Bus aus.", a:["CAN"], hint:"Controller Area Network.", explain:"Der CAN-Bus verbindet Motorsteuergerät, Getriebe, ABS usw."},
+        {type:"choice", q:"Ein Signal, das nur zwei Zustände kennt (an/aus), heißt …", options:["analog","digital","induktiv"], a:1, hint:"0 oder 1.", explain:"Digitale Signale haben zwei Zustände, analoge Signale sind stufenlos."}
+      ],
+      profi:[
+        {type:"choice", q:"Was bedeutet PWM bei der Ansteuerung eines Aktors?", options:["Pulsweitenmodulation – das Verhältnis von Ein- zu Auszeit wird verändert","Prüfwert-Messung","Pumpen-Wechsel-Modus"], a:0, hint:"Tastverhältnis.", explain:"Bei PWM wird die Einschaltdauer pro Periode verändert – so lässt sich ein Aktor stufenlos ansteuern."},
+        {type:"gap", q:"Ein Aktor wird mit PWM angesteuert: 4 ms an, 6 ms aus. Das Tastverhältnis beträgt ___ %.", a:["40"], hint:"Einschaltzeit geteilt durch Periodendauer.", explain:"4 ms : 10 ms = 0,4 = 40 %."},
+        {type:"truefalse", q:"Fällt ein wichtiger Sensor aus, kann das Steuergerät mit Ersatzwerten im Notlauf weiterarbeiten.", a:true, hint:"Damit man noch in die Werkstatt kommt.", explain:"Richtig: Das Steuergerät nutzt Ersatzwerte oder berechnet Werte aus anderen Sensoren (Notlaufprogramm)."},
+        {type:"choice", q:"Warum hat der Fahrpedalgeber (E-Gas) zwei Sensoren?", options:["Damit das Steuergerät die Werte gegenseitig auf Plausibilität prüfen kann","Damit das Gaspedal leichter geht","Für linkes und rechtes Bein"], a:0, hint:"Sicherheit / Redundanz.", explain:"Zwei unabhängige Signale werden verglichen. Passen sie nicht zusammen, geht das System in den Notlauf."},
+        {type:"sort", q:"Ordne den Signalweg bei der Einspritzung.", items:["Luftmassenmesser meldet Luftmasse","Steuergerät liest Kennfeld","Steuergerät berechnet Einspritzzeit","Einspritzventil öffnet"], hint:"Vom Sensor zum Aktor.", explain:"Sensor → Kennfeld → Berechnung → Aktor: das EVA-Prinzip im Detail."},
+        {type:"choice", q:"Welche Spannung liegt an einem Signal an, das das Steuergerät als „Masse durchgeschaltet“ erkennt?", options:["ca. 0 V","ca. 5 V","ca. 12 V"], a:0, hint:"Masse = Minus.", explain:"Ist nach Masse durchgeschaltet, misst man ca. 0 V am Signalpin."}
+      ]},
+    { id:"sensoren", icon:"📡", title:"Sensoren lesen", sub:"Drehzahl · Luftmasse · Temperatur",
+      basis:[
+        {type:"choice", q:"Welcher Sensor erfasst die Motordrehzahl?", options:["Kurbelwellensensor","Klopfsensor","Lambdasonde"], a:0, hint:"Er sitzt an der Welle, die vom Kolben gedreht wird.", explain:"Der Kurbelwellensensor (Drehzahlgeber) liefert Drehzahl und Kurbelwellenstellung."},
+        {type:"choice", q:"Was misst der Luftmassenmesser (HFM)?", options:["Die angesaugte Luftmasse","Den Reifendruck","Die Abgastemperatur"], a:0, hint:"Steht schon im Namen.", explain:"Der Heißfilm-Luftmassenmesser misst die Masse der angesaugten Luft."},
+        {type:"gap", q:"Der Kühlmitteltemperatursensor ist meist ein ___-Widerstand: Je wärmer, desto kleiner der Widerstand.", a:["NTC"], hint:"Negativer Temperatur-Koeffizient.", explain:"NTC = Heißleiter: Widerstand sinkt bei steigender Temperatur."},
+        {type:"truefalse", q:"Bei einem NTC-Sensor steigt der Widerstand, wenn der Motor warm wird.", a:false, hint:"N wie negativ.", explain:"Falsch: Beim NTC sinkt der Widerstand mit steigender Temperatur."},
+        {type:"choice", q:"Wo sitzt die Lambdasonde?", options:["Im Abgasstrang","Im Ansaugrohr","Im Tank"], a:0, hint:"Sie misst Sauerstoff im Abgas.", explain:"Die Lambdasonde sitzt im Abgasstrang vor (und oft auch hinter) dem Katalysator."},
+        {type:"choice", q:"Welcher Sensor meldet, wie weit das Gaspedal gedrückt ist?", options:["Fahrpedalgeber","Nockenwellensensor","Öldruckschalter"], a:0, hint:"Pedal …", explain:"Der Fahrpedalgeber (Pedalwertgeber) meldet den Fahrerwunsch an das Steuergerät."}
+      ],
+      standard:[
+        {type:"choice", q:"Wozu braucht das Steuergerät zusätzlich den Nockenwellensensor?", options:["Zur Zylindererkennung (welcher Zylinder ist im Arbeitstakt?)","Zur Messung des Öldrucks","Zur Messung der Fahrgeschwindigkeit"], a:0, hint:"Kurbelwelle dreht zweimal pro Arbeitsspiel, Nockenwelle einmal.", explain:"Erst mit dem Nockenwellensignal weiß das Steuergerät, ob Zylinder 1 im Verdichtungs- oder Ausstoßtakt ist."},
+        {type:"truefalse", q:"Das Geberrad am Kurbelwellensensor hat eine Zahnlücke als Bezugsmarke.", a:true, hint:"Oft „60 − 2“ Zähne.", explain:"Richtig: Die Lücke dient als Bezugsmarke für die Kurbelwellenstellung."},
+        {type:"choice", q:"Ein induktiver Drehzahlgeber erzeugt …", options:["eine Wechselspannung, die mit der Drehzahl größer wird","eine konstante Gleichspannung","gar keine Spannung"], a:0, hint:"Induktion braucht Bewegung.", explain:"Ein induktiver Geber erzeugt eine Wechselspannung; Frequenz und Amplitude steigen mit der Drehzahl."},
+        {type:"choice", q:"Welcher Sensor arbeitet piezoelektrisch und „hört“ Verbrennungsgeräusche?", options:["Klopfsensor","Luftmassenmesser","Temperatursensor"], a:0, hint:"Klingeln, Klopfen …", explain:"Der Klopfsensor erfasst den Körperschall am Motorblock."},
+        {type:"gap", q:"Statt eines Luftmassenmessers nutzen manche Motoren einen Saugrohr-___sensor.", a:["druck","Druck"], hint:"Was herrscht im Saugrohr?", explain:"Aus Saugrohrdruck und Drehzahl kann die Luftmasse berechnet werden."},
+        {type:"truefalse", q:"Ein Hallgeber kann auch bei stehendem Motor ein Signal liefern.", a:true, hint:"Hall reagiert auf das Magnetfeld, nicht auf die Bewegung.", explain:"Richtig: Ein Hallgeber zeigt auch im Stillstand, ob ein Zahn oder eine Lücke vor ihm steht."}
+      ],
+      profi:[
+        {type:"choice", q:"Der Stecker des Kühlmitteltemperatursensors hat eine Unterbrechung. Welche Temperatur „sieht“ das Steuergerät?", options:["Sehr kalt (ca. −40 °C)","Sehr heiß (ca. 140 °C)","Genau 90 °C"], a:0, hint:"Unterbrechung = unendlich großer Widerstand. NTC: großer Widerstand = …", explain:"Sehr großer Widerstand bedeutet beim NTC „sehr kalt“ – deshalb oft −40 °C als Messwert."},
+        {type:"choice", q:"Ein Fahrzeug springt nicht an, der Drehzahlmesser zeigt beim Starten 0 an. Welcher Sensor ist besonders verdächtig?", options:["Kurbelwellensensor","Kühlmitteltemperatursensor","Lambdasonde hinter Kat"], a:0, hint:"Ohne Drehzahl keine Einspritzung und keine Zündung.", explain:"Fehlt das Drehzahlsignal, gibt das Steuergerät weder Zündung noch Einspritzung frei."},
+        {type:"truefalse", q:"Bei einem defekten Luftmassenmesser kann das Steuergerät die Luftmasse ersatzweise aus Drosselklappenstellung und Drehzahl berechnen.", a:true, hint:"Notlauf.", explain:"Richtig: Das ist ein typischer Ersatzwert – der Motor läuft dann aber oft mit weniger Leistung."},
+        {type:"sort", q:"Sortiere den NTC-Widerstand von groß nach klein.", items:["−20 °C","20 °C","60 °C","100 °C"], hint:"Je kälter, desto größer.", explain:"NTC: kalt = großer Widerstand, warm = kleiner Widerstand."},
+        {type:"choice", q:"Wie prüfst du einen Temperatursensor mit dem Multimeter richtig?", options:["Zündung aus, Stecker ab, Widerstand messen und mit der Sollwerttabelle vergleichen","Bei laufendem Motor den Widerstand am Stecker messen","Die Spannung an der Batterie messen"], a:0, hint:"Widerstand misst man nur stromlos.", explain:"Widerstandsmessung immer stromlos; dann mit der Kennlinie / Tabelle des Herstellers vergleichen."},
+        {type:"gap", q:"Ein Geberrad hat 60 − 2 Zähne. Es sind also ___ echte Zähne vorhanden.", a:["58"], hint:"60 minus 2.", explain:"60 − 2 = 58 Zähne, die Lücke entspricht 2 fehlenden Zähnen."}
+      ]},
+    { id:"aktoren", icon:"🔩", title:"Aktoren ansteuern", sub:"Einspritzventil · Zündspule · Drosselklappe",
+      basis:[
+        {type:"choice", q:"Welcher Aktor bringt den Kraftstoff in den Motor?", options:["Einspritzventil","Klopfsensor","Lambdasonde"], a:0, hint:"Es spritzt.", explain:"Das Einspritzventil (Injektor) spritzt den Kraftstoff ein."},
+        {type:"choice", q:"Welcher Aktor erzeugt die Hochspannung für die Zündkerze?", options:["Zündspule","Kraftstoffpumpe","Drosselklappe"], a:0, hint:"Ein Transformator im Motorraum.", explain:"Die Zündspule wandelt 12 V in mehrere zehntausend Volt um."},
+        {type:"truefalse", q:"Die Drosselklappe regelt beim Ottomotor die angesaugte Luftmenge.", a:true, hint:"Sie sitzt im Ansaugweg.", explain:"Richtig: Mit der Drosselklappe wird die Luftmenge und damit die Leistung gesteuert."},
+        {type:"gap", q:"Die elektrische ___pumpe fördert den Kraftstoff aus dem Tank.", a:["Kraftstoff","Benzin"], hint:"Was wird gepumpt?", explain:"Die Kraftstoffpumpe sitzt meist im Tank."},
+        {type:"choice", q:"Was bestimmt die eingespritzte Kraftstoffmenge bei gleichem Druck?", options:["Die Öffnungsdauer des Einspritzventils","Die Farbe des Kraftstoffs","Die Außentemperatur allein"], a:0, hint:"Je länger offen, desto …", explain:"Die Einspritzzeit (in ms) bestimmt die Menge."},
+        {type:"truefalse", q:"Eine Zündkerze ist ein Sensor.", a:false, hint:"Sie misst nichts.", explain:"Falsch: Die Zündkerze ist Teil der Zündanlage (Ausgabeseite) und entzündet das Gemisch."}
+      ],
+      standard:[
+        {type:"choice", q:"Wie schaltet das Steuergerät bei der Saugrohreinspritzung meist ein Einspritzventil?", options:["Es schaltet die Masse durch","Es schaltet 230 V zu","Es öffnet das Ventil mechanisch"], a:0, hint:"Plus liegt oft dauerhaft an.", explain:"Das Ventil bekommt Plus (Klemme 15/87) und wird vom Steuergerät nach Masse geschaltet."},
+        {type:"gap", q:"Die Einspritzzeit wird in Millisekunden angegeben, Abkürzung ___.", a:["ms"], hint:"milli + Sekunde", explain:"Typische Einspritzzeiten liegen im Leerlauf bei wenigen ms."},
+        {type:"choice", q:"Was macht das Abgasrückführventil (AGR)?", options:["Es führt Abgas zurück in den Ansaugtrakt, um NOx zu senken","Es erhöht die Leistung","Es kühlt das Motoröl"], a:0, hint:"Niedrigere Verbrennungstemperatur …", explain:"Rückgeführtes Abgas senkt die Verbrennungstemperatur und damit die Stickoxide (NOx)."},
+        {type:"choice", q:"Wozu dient das Tankentlüftungsventil?", options:["Es leitet Kraftstoffdämpfe aus dem Aktivkohlefilter zur Verbrennung in den Motor","Es lässt Luft in die Reifen","Es entleert den Tank in der Werkstatt"], a:0, hint:"Aktivkohlefilter wird „gespült“.", explain:"Kraftstoffdämpfe werden im Aktivkohlefilter gesammelt und dann gezielt verbrannt."},
+        {type:"truefalse", q:"Beim E-Gas betätigt ein Elektromotor die Drosselklappe.", a:true, hint:"Kein Gaszug mehr.", explain:"Richtig: Der Drosselklappensteller wird vom Steuergerät elektrisch angesteuert."},
+        {type:"sort", q:"Ordne den Kraftstoffweg bei der Saugrohreinspritzung.", items:["Tank","Kraftstoffpumpe","Kraftstofffilter","Einspritzventil","Saugrohr"], hint:"Vom Tank zum Motor.", explain:"Tank → Pumpe → Filter → Einspritzventil → Saugrohr."}
+      ],
+      profi:[
+        {type:"choice", q:"Der Widerstand eines hochohmigen Einspritzventils liegt typischerweise bei …", options:["ca. 12–16 Ω","ca. 0,01 Ω","ca. 10 kΩ"], a:0, hint:"Hochohmig, aber kein Kiloohm.", explain:"Hochohmige Saugrohr-Einspritzventile haben meist um 12–16 Ω (Herstellerwert beachten)."},
+        {type:"choice", q:"Was ist die Schließzeit bei der Zündspule?", options:["Die Zeit, in der Strom durch die Primärwicklung fließt","Die Zeit, in der das Ventil geschlossen ist","Die Brenndauer des Funkens"], a:0, hint:"In dieser Zeit baut sich das Magnetfeld auf.", explain:"Während der Schließzeit fließt Primärstrom und baut das Magnetfeld auf."},
+        {type:"sort", q:"Ordne den Ablauf in der Zündspule.", items:["Primärstrom wird eingeschaltet","Magnetfeld baut sich auf","Primärstrom wird abgeschaltet","Hochspannung wird in der Sekundärwicklung induziert","Funke springt an der Zündkerze über"], hint:"Das Abschalten erzeugt die Hochspannung.", explain:"Beim schnellen Abschalten bricht das Magnetfeld zusammen und induziert die Hochspannung."},
+        {type:"truefalse", q:"Bei der Benzin-Direkteinspritzung arbeiten die Injektoren mit deutlich höherem Kraftstoffdruck als bei der Saugrohreinspritzung.", a:true, hint:"Einspritzen direkt gegen den Verdichtungsdruck.", explain:"Richtig: Saugrohr ca. 3–4 bar, Direkteinspritzung weit über 100 bar."},
+        {type:"gap", q:"Ein Einspritzventil hat 14 Ω und liegt an 14 V. Es fließt ein Strom von ___ A.", a:["1"], hint:"I = U : R", explain:"I = 14 V : 14 Ω = 1 A."},
+        {type:"choice", q:"Ein Zylinder bekommt keinen Kraftstoff. Am Einspritzventil fehlt beim Starten das Masse-Signal. Was prüfst du als Nächstes?", options:["Leitung vom Ventil zum Steuergerät auf Unterbrechung","Reifendruck","Ölstand"], a:0, hint:"Signalweg zurückverfolgen.", explain:"Erst die Leitung zwischen Ventil und Steuergerät prüfen, bevor man das Steuergerät verdächtigt."}
+      ]},
+    { id:"gemisch", icon:"💨", title:"Gemisch & Lambda", sub:"fett · mager · Katalysator",
+      basis:[
+        {type:"gap", q:"Für 1 kg Benzin braucht man theoretisch ca. ___ kg Luft.", a:["14,7","14.7"], hint:"Stöchiometrisches Verhältnis.", explain:"1 : 14,7 – das ist das ideale (stöchiometrische) Gemisch, λ = 1."},
+        {type:"choice", q:"Ein Gemisch mit λ < 1 nennt man …", options:["fett (Luftmangel)","mager (Luftüberschuss)","ideal"], a:0, hint:"Weniger Luft als nötig.", explain:"λ < 1: zu wenig Luft, zu viel Kraftstoff = fettes Gemisch."},
+        {type:"choice", q:"Ein Gemisch mit λ > 1 nennt man …", options:["fett","mager (Luftüberschuss)","ideal"], a:1, hint:"Mehr Luft als nötig.", explain:"λ > 1: Luftüberschuss = mageres Gemisch."},
+        {type:"truefalse", q:"Die Lambdasonde misst den Restsauerstoff im Abgas.", a:true, hint:"Sauerstoffsensor.", explain:"Richtig: Aus dem Restsauerstoff erkennt das Steuergerät, ob das Gemisch fett oder mager war."},
+        {type:"gap", q:"Das ideale Gemisch hat den Lambdawert λ = ___.", a:["1","1,0","1.0"], hint:"Weder fett noch mager.", explain:"λ = 1 heißt: genau so viel Luft wie theoretisch nötig."},
+        {type:"choice", q:"Was macht der Katalysator?", options:["Er wandelt Schadstoffe im Abgas in weniger schädliche Stoffe um","Er erhöht die Drehzahl","Er misst den Sauerstoff"], a:0, hint:"Abgasreinigung.", explain:"Der Dreiwegekat wandelt CO, HC und NOx in CO₂, H₂O und N₂ um."}
+      ],
+      standard:[
+        {type:"choice", q:"Eine Sprungsonde (Zirkondioxid) zeigt bei fettem Gemisch etwa …", options:["0,8–0,9 V","0,1 V","12 V"], a:0, hint:"Fett = wenig Sauerstoff = hohe Spannung.", explain:"Fett: ca. 0,8–0,9 V, mager: ca. 0,1 V. Bei λ = 1 „springt“ die Spannung."},
+        {type:"truefalse", q:"Eine Lambdasonde arbeitet erst richtig, wenn sie heiß ist. Deshalb ist sie meist beheizt.", a:true, hint:"Betriebstemperatur ab ca. 350 °C.", explain:"Richtig: Die Heizung bringt die Sonde nach dem Kaltstart schnell auf Betriebstemperatur."},
+        {type:"choice", q:"Welche drei Schadstoffe baut der Dreiwegekatalysator ab?", options:["CO, HC, NOx","CO₂, H₂O, N₂","O₂, N₂, Ar"], a:0, hint:"„Drei Wege“ – drei Schadstoffe.", explain:"CO (Kohlenmonoxid), HC (Kohlenwasserstoffe) und NOx (Stickoxide)."},
+        {type:"choice", q:"Was macht das Steuergerät beim Kaltstart mit dem Gemisch?", options:["Es reichert es an (fetter)","Es macht es magerer","Es schaltet die Einspritzung ab"], a:0, hint:"Kalter Kraftstoff verdampft schlecht.", explain:"Beim Kaltstart kondensiert Kraftstoff an kalten Wänden – deshalb wird angereichert."},
+        {type:"truefalse", q:"Bei der Schubabschaltung wird die Einspritzung abgeschaltet, wenn der Wagen bei geschlossener Drosselklappe rollt.", a:true, hint:"Fuß vom Gas beim Bergabfahren.", explain:"Richtig: Das spart Kraftstoff. Unter einer bestimmten Drehzahl wird wieder eingespritzt."},
+        {type:"gap", q:"Die Sonde hinter dem Katalysator dient vor allem zur Überwachung des ___.", a:["Katalysators","Kats","Katalysator","Kat"], hint:"Was liegt vor ihr?", explain:"Die Nachkat-Sonde prüft, ob der Katalysator noch Sauerstoff speichert und richtig arbeitet."}
+      ],
+      profi:[
+        {type:"gap", q:"Es werden 16,17 kg Luft für 1 kg Benzin zugeführt. λ = ___ (eine Nachkommastelle)", a:["1,1","1.1"], hint:"λ = zugeführte Luft : theoretischer Luftbedarf (14,7).", explain:"16,17 : 14,7 = 1,1 – also mager."},
+        {type:"choice", q:"Die Sprungsonde vor dem Kat zeigt dauerhaft 0,1 V. Was meldet sie dem Steuergerät?", options:["Gemisch dauerhaft mager","Gemisch dauerhaft fett","Gemisch ideal"], a:0, hint:"Niedrige Spannung = viel Sauerstoff.", explain:"0,1 V bedeutet Sauerstoffüberschuss – mager. Ursache z. B. Falschluft."},
+        {type:"choice", q:"Ein Motor zieht hinter dem Luftmassenmesser Falschluft. Was passiert?", options:["Das Gemisch wird mager, weil nicht gemessene Luft dazukommt","Das Gemisch wird fett","Nichts, die Luft wird gemessen"], a:0, hint:"Die Luft wird nicht gemessen, also auch nicht berücksichtigt.", explain:"Ungemessene Luft → zu wenig Kraftstoff berechnet → mager. Die Lambdaregelung muss stark anfetten."},
+        {type:"truefalse", q:"Eine Breitband-Lambdasonde kann den Lambdawert auch weit außerhalb von λ = 1 genau messen.", a:true, hint:"„Breit“-Band.", explain:"Richtig: Sie misst über einen Pumpstrom stetig über einen großen Bereich."},
+        {type:"sort", q:"Ordne den Lambda-Regelkreis.", items:["Einspritzung nach Kennfeld","Verbrennung im Zylinder","Lambdasonde misst Restsauerstoff","Steuergerät korrigiert die Einspritzzeit"], hint:"Ein Kreis: Stellen – Wirkung – Messen – Korrigieren.", explain:"Steuern, verbrennen, messen, korrigieren – und wieder von vorn."},
+        {type:"choice", q:"Warum arbeitet der Dreiwegekat nur in einem schmalen Bereich um λ = 1 optimal?", options:["Weil er für den Abbau von NOx wenig Sauerstoff und für CO/HC genug Sauerstoff braucht","Weil er sonst zu kalt wird","Weil die Sonde sonst kaputtgeht"], a:0, hint:"Oxidation und Reduktion gleichzeitig.", explain:"CO und HC brauchen Sauerstoff (Oxidation), NOx muss Sauerstoff abgeben (Reduktion) – beides klappt nur um λ = 1."}
+      ]},
+    { id:"zuendung", icon:"⚡", title:"Zündung", sub:"Zündzeitpunkt · Klopfen · Funke",
+      basis:[
+        {type:"choice", q:"Was zündet beim Ottomotor das Gemisch?", options:["Der Funke der Zündkerze","Die Verdichtungswärme allein","Die Glühkerze"], a:0, hint:"Fremdzündung.", explain:"Der Ottomotor ist ein Fremdzünder – die Zündkerze zündet."},
+        {type:"truefalse", q:"Gezündet wird kurz vor dem oberen Totpunkt (OT).", a:true, hint:"Die Verbrennung braucht etwas Zeit.", explain:"Richtig: Der Druck soll kurz nach OT am größten sein – deshalb zündet man vorher."},
+        {type:"gap", q:"Die Zündspule erzeugt eine Spannung von mehreren ___ Volt.", a:["tausend","zehntausend","Tausend","Zehntausend"], hint:"Viel mehr als 12 V.", explain:"Moderne Zündanlagen erzeugen bis zu etwa 30 000–40 000 V."},
+        {type:"choice", q:"„Klopfen“ ist …", options:["eine unkontrollierte Selbstentzündung des Gemischs","ein Geräusch der Lichtmaschine","eine normale Verbrennung"], a:0, hint:"Schädlich für den Motor.", explain:"Beim Klopfen entzündet sich Restgemisch von selbst – das kann Kolben beschädigen."},
+        {type:"choice", q:"Wie heißt die Zündung mit einer Zündspule pro Zylinder?", options:["Einzelfunken-Zündspule","Verteilerzündung","Glühzündung"], a:0, hint:"Jeder Zylinder bekommt seine eigene.", explain:"Moderne Motoren haben meist eine Einzelfunken-Zündspule direkt auf jeder Kerze."},
+        {type:"truefalse", q:"Der Zündzeitpunkt wird in Grad Kurbelwinkel vor OT angegeben.", a:true, hint:"z. B. „10° v. OT“.", explain:"Richtig: Zündzeitpunkt = Grad Kurbelwinkel vor dem oberen Totpunkt."}
+      ],
+      standard:[
+        {type:"choice", q:"Bei steigender Drehzahl muss der Zündzeitpunkt …", options:["nach früh verstellt werden","nach spät verstellt werden","gleich bleiben"], a:0, hint:"Die Brenndauer bleibt etwa gleich, der Kolben ist aber schneller.", explain:"Bei hoher Drehzahl muss früher gezündet werden, damit der Spitzendruck kurz nach OT bleibt."},
+        {type:"choice", q:"Was macht das Steuergerät, wenn der Klopfsensor Klopfen meldet?", options:["Zündzeitpunkt nach spät verstellen","Zündzeitpunkt nach früh verstellen","Motor abstellen"], a:0, hint:"Weg von der Klopfgrenze.", explain:"Später zünden senkt Druck und Temperatur – das Klopfen hört auf."},
+        {type:"truefalse", q:"Der Zündzeitpunkt wird vom Steuergerät aus einem Zündkennfeld (Drehzahl und Last) bestimmt.", a:true, hint:"Siehe Mission „Steuergerät“.", explain:"Richtig: Grundwert aus dem Kennfeld, dazu Korrekturen (Temperatur, Klopfen)."},
+        {type:"choice", q:"Welche Ursache kann Klopfen begünstigen?", options:["Kraftstoff mit zu niedriger Oktanzahl","Neue Zündkerzen","Kaltes Kühlwasser"], a:0, hint:"ROZ …", explain:"Niedrige Oktanzahl = geringe Klopffestigkeit."},
+        {type:"sort", q:"Ordne die Takte des Viertaktmotors.", items:["Ansaugen","Verdichten","Arbeiten","Ausstoßen"], hint:"Gezündet wird am Ende des 2. Takts.", explain:"Ansaugen – Verdichten – (Zündung) – Arbeiten – Ausstoßen."},
+        {type:"gap", q:"Zündkerzen mit zu großem Elektrodenabstand brauchen eine ___ Zündspannung.", a:["höhere","hoehere","größere","groessere"], hint:"Der Funke muss weiter springen.", explain:"Größerer Abstand = höhere Zündspannung nötig → Zündaussetzer möglich."}
+      ],
+      profi:[
+        {type:"choice", q:"Warum wird bei hoher Last (Vollgas) eher später gezündet als bei Teillast?", options:["Die Füllung ist größer, das Gemisch verbrennt schneller und die Klopfgefahr steigt","Weil die Batterie dann schwächer ist","Weil weniger Luft im Zylinder ist"], a:0, hint:"Mehr Füllung = mehr Druck.", explain:"Bei hoher Füllung brennt das Gemisch schneller und klopft leichter – deshalb weniger Frühzündung."},
+        {type:"truefalse", q:"Das Steuergerät kann das Klopfen einzelnen Zylindern zuordnen, weil es über den Kurbelwellensensor weiß, welcher Zylinder gerade zündet.", a:true, hint:"Zylinderselektive Klopfregelung.", explain:"Richtig: Mit Kurbel- und Nockenwellensignal wird das Klopfen zylinderweise geregelt."},
+        {type:"choice", q:"Ein Motor hat Zündaussetzer auf Zylinder 3. Welcher Test ist besonders schnell und aussagekräftig?", options:["Zündspulen von Zylinder 3 und 2 tauschen und schauen, ob der Fehler mitwandert","Ölwechsel","Luftfilter tauschen"], a:0, hint:"Tauschprobe.", explain:"Wandert der Aussetzer mit der Spule auf Zylinder 2, ist die Spule defekt."},
+        {type:"gap", q:"Zündung bei 12° vor OT. Bei 3000 1/min dreht die Kurbelwelle 18° pro Millisekunde. Der Funke springt ___ ms vor OT.", a:["0,67","0.67","0,7","0.7","2/3"], hint:"12 : 18", explain:"12° : 18 °/ms ≈ 0,67 ms vor OT."},
+        {type:"choice", q:"Warum führen Zündaussetzer schnell zu einem Katalysatorschaden?", options:["Unverbranntes Gemisch verbrennt im heißen Kat und überhitzt ihn","Weil der Kat dann zu kalt wird","Weil die Lambdasonde abschaltet"], a:0, hint:"Was passiert mit dem nicht gezündeten Kraftstoff?", explain:"Das unverbrannte Gemisch reagiert im Kat – er wird extrem heiß. Deshalb blinkt die MIL bei starken Aussetzern."},
+        {type:"sort", q:"Sortiere die Zündzeitpunkte von spät nach früh.", items:["5° nach OT","OT","10° vor OT","30° vor OT"], hint:"Je weiter vor OT, desto früher.", explain:"Nach OT ist am spätesten, 30° vor OT am frühesten."}
+      ]},
+    { id:"diagnose", icon:"🔍", title:"Diagnose & OBD", sub:"Fehlerspeicher · Codes · Werkstattablauf",
+      basis:[
+        {type:"choice", q:"Wie heißt die gelbe Warnleuchte für Abgasfehler im Kombiinstrument?", options:["Motorkontrollleuchte (MIL)","Öldruckleuchte","Ladekontrollleuchte"], a:0, hint:"Malfunction Indicator Lamp.", explain:"Die Motorkontrollleuchte (MIL) zeigt abgasrelevante Fehler an."},
+        {type:"gap", q:"OBD steht für On-Board-___.", a:["Diagnose","Diagnosis","Diagnostics"], hint:"Fehler erkennen.", explain:"OBD = On-Board-Diagnose: Das Fahrzeug überwacht sich selbst."},
+        {type:"truefalse", q:"Mit einem Diagnosetester kann man den Fehlerspeicher des Steuergeräts auslesen.", a:true, hint:"Tester an die OBD-Buchse.", explain:"Richtig: Der Tester zeigt Fehlercodes, Messwerte und kann Aktoren testen."},
+        {type:"choice", q:"Wie viele Pole hat die genormte OBD-Diagnosebuchse?", options:["16","4","40"], a:0, hint:"Zwei Reihen à 8.", explain:"Die OBD-Buchse ist 16-polig und sitzt meist im Fußraum Fahrerseite."},
+        {type:"choice", q:"Fehlercodes für den Antrieb (Motor/Getriebe) beginnen mit dem Buchstaben …", options:["P","B","C"], a:0, hint:"Powertrain.", explain:"P = Powertrain (Antrieb). B = Body, C = Chassis, U = Netzwerk."},
+        {type:"truefalse", q:"Einen Fehler einfach löschen, ohne die Ursache zu beheben, ist eine gute Reparatur.", a:false, hint:"Kommt er wieder?", explain:"Falsch: Erst Ursache finden und beheben, dann löschen und Probefahrt."}
+      ],
+      standard:[
+        {type:"sort", q:"Bringe den Werkstattablauf bei der Fehlersuche in die richtige Reihenfolge.", items:["Kundengespräch","Fehlerspeicher auslesen","Messwerte und Bauteile prüfen","Fehler beheben","Fehlerspeicher löschen und Probefahrt"], hint:"Erst fragen, dann messen, dann reparieren.", explain:"Systematisch arbeiten spart Zeit und unnötige Teile."},
+        {type:"choice", q:"Der Fehlercode P0301 bedeutet …", options:["Zündaussetzer Zylinder 1 erkannt","Kühlmittel zu heiß","Batterie leer"], a:0, hint:"P030x: x = Zylindernummer.", explain:"P0300 = Aussetzer allgemein, P0301 = Zylinder 1, P0302 = Zylinder 2 …"},
+        {type:"choice", q:"P0xxx-Codes sind …", options:["genormt (bei allen Herstellern gleich)","immer herstellerspezifisch","keine Motorcodes"], a:0, hint:"Die zweite Stelle verrät es.", explain:"P0… = genormt (SAE), P1… = herstellerspezifisch."},
+        {type:"truefalse", q:"Ein „sporadischer“ Fehler ist aktuell nicht vorhanden, trat aber schon einmal auf.", a:true, hint:"Gegenteil von „statisch“.", explain:"Richtig: Sporadische Fehler sind oft Wackelkontakte – Stecker und Leitungen prüfen!"},
+        {type:"choice", q:"Was zeigen „Istwerte“ (Messwertblöcke) im Diagnosetester?", options:["Aktuelle Werte der Sensoren, z. B. Drehzahl, Temperatur, Luftmasse","Den Preis der Ersatzteile","Den Kilometerstand beim Kauf"], a:0, hint:"Was der Motor gerade „sieht“.", explain:"Istwerte zeigen live, was das Steuergerät von den Sensoren empfängt."},
+        {type:"gap", q:"Mit dem Diagnosetester kann man einen Aktor gezielt ansteuern. Das nennt man Stellglied-___ oder Aktortest.", a:["diagnose","Diagnose","test","Test"], hint:"Stellglied = Aktor.", explain:"Bei der Stellglieddiagnose (Aktortest) schaltet der Tester z. B. ein Ventil hörbar an und aus."}
+      ],
+      profi:[
+        {type:"choice", q:"Code P0171 „System zu mager (Bank 1)“. Welche Ursache passt am besten?", options:["Falschluft im Ansaugtrakt hinter dem Luftmassenmesser","Zu hoher Kraftstoffdruck","Undichtes Einspritzventil, das nachtropft"], a:0, hint:"Mager = zu viel Luft oder zu wenig Kraftstoff.", explain:"Ungemessene Falschluft macht das Gemisch mager. Die anderen beiden würden eher fett machen."},
+        {type:"choice", q:"Code P0420 bedeutet „Wirkungsgrad Katalysator unter Schwellenwert (Bank 1)“. Welcher Sensor hat das erkannt?", options:["Die Lambdasonde hinter dem Kat","Der Kurbelwellensensor","Der Klopfsensor"], a:0, hint:"Vergleich vor/nach Kat.", explain:"Schwankt die Nachkat-Sonde fast so stark wie die Vorkat-Sonde, speichert der Kat keinen Sauerstoff mehr."},
+        {type:"choice", q:"Die Motorkontrollleuchte blinkt während der Fahrt. Was bedeutet das?", options:["Starke Zündaussetzer – Gefahr für den Katalysator, Last reduzieren","Alles in Ordnung","Ölwechsel fällig"], a:0, hint:"Blinken ist ernster als Dauerlicht.", explain:"Blinkende MIL = katschädigende Aussetzer. Langsam weiterfahren und bald in die Werkstatt."},
+        {type:"truefalse", q:"Bevor man ein teures Steuergerät tauscht, sollte man Spannungsversorgung, Masse und Leitungen prüfen.", a:true, hint:"Steuergeräte sind selten defekt.", explain:"Richtig: Meist sind Stecker, Masseverbindungen oder Leitungen schuld."},
+        {type:"sort", q:"Ordne die Prüfung eines Sensors mit Unterbrechungsverdacht.", items:["Fehlercode und Istwert notieren","Stecker und Kontakte sichtprüfen","Versorgungsspannung am Stecker messen (5 V)","Leitung zum Steuergerät auf Durchgang prüfen","Sensor selbst messen oder tauschen"], hint:"Vom Einfachen zum Aufwendigen.", explain:"Erst schauen, dann Spannung, dann Leitung, zuletzt das Bauteil."},
+        {type:"gap", q:"Bei Code P0302 hat das Steuergerät Zündaussetzer an Zylinder ___ erkannt.", a:["2"], hint:"Letzte Ziffer.", explain:"P030x – x ist die Zylindernummer: hier Zylinder 2."}
+      ]}
+  ],
+  cheatsheet: [
+    {title:"EVA & Steuergerät", rows:[["Eingabe","Sensoren (Drehzahl, Luftmasse, Temperatur, Lambda …)"],["Verarbeitung","Steuergerät (MSG/ECU) mit Kennfeldern"],["Ausgabe","Aktoren (Einspritzventil, Zündspule, Drosselklappe …)"],["Regelung","mit Rückmeldung, z. B. Lambdaregelung"]]},
+    {title:"Wichtige Sensoren", rows:[["Kurbelwellensensor","Drehzahl + Stellung (Zahnlücke 60−2)"],["Nockenwellensensor","Zylindererkennung (Hall)"],["Luftmassenmesser","angesaugte Luftmasse"],["Temperatursensor (NTC)","warm = kleiner Widerstand"],["Klopfsensor","Körperschall → Zündung nach spät"]]},
+    {title:"Gemisch", rows:[["λ = 1","14,7 kg Luft : 1 kg Benzin"],["λ < 1","fett (Luftmangel) · Sprungsonde ≈ 0,8–0,9 V"],["λ > 1","mager (Luftüberschuss) · Sprungsonde ≈ 0,1 V"],["Dreiwegekat","CO, HC, NOx · nur um λ = 1"]]},
+    {title:"Diagnose", rows:[["MIL","Motorkontrollleuchte · blinkt = Aussetzer!"],["P0…","genormt · P1… herstellerspezifisch"],["P030x","Zündaussetzer Zylinder x"],["Ablauf","Fragen → Auslesen → Messen → Reparieren → Löschen + Probefahrt"]]}
+  ],
+  wrongMsgs: ["Noch nicht ganz – schau in den Tipp, wie in die Reparaturanleitung!","Fast! Messen, nachdenken, nochmal probieren.","Kein Problem – auch Meister:innen messen zweimal.","Fehler gefunden ist halb repariert. Weiter!","Nicht ganz. Lies die Aufgabe nochmal genau."],
+  rightMsgs: ["Richtig! Motor läuft rund 🏁","Stark diagnostiziert! 🔍","Genau so! ✅","Sauber gearbeitet! 🔧","Volltreffer – Fehler behoben! 🎯"],
+  levelNames: ["Azubi im 1. Jahr","Schrauber:in","Diagnose-Profi","Gesell:in","Systemtechniker:in","Kfz-Meister:in","Werkstatt-Legende"]
+};
+/* ===================== Ende CONFIG – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().trim().replace(/\s+/g,' ').replace(/[.!?]$/,'').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/,/g,'.');
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const BADGES=[
+  {id:"first",e:"🌱",n:"Erster Treffer",d:"Erste richtige Antwort"},
+  {id:"streak5",e:"🔥",n:"Heiße Serie",d:"5 richtig in Folge"},
+  {id:"streak10",e:"🚀",n:"Unaufhaltsam",d:"10 richtig in Folge"},
+  {id:"perfect",e:"💎",n:"Fehlerfrei",d:"Eine Mission ohne Fehler"},
+  {id:"allBasis",e:"🧩",n:"Fundament",d:"Alle Missionen auf Basis"},
+  {id:"profi",e:"🏆",n:"Profi",d:"Eine Profi-Mission geschafft"},
+  {id:"xp500",e:"⭐",n:"500 XP",d:"500 Erfahrungspunkte"},
+  {id:"master",e:"👑",n:"Meisterstück",d:"Alle Missionen auf allen Stufen"}
+];
+const fresh={xp:0,level:"basis",done:{},badges:{},bestStreak:0};
+let state;try{state={...fresh,...JSON.parse(localStorage.getItem(CONFIG.storageKey)||"{}")}}catch(e){state={...fresh}}
+let streak=0, run=null;
+function save(){try{localStorage.setItem(CONFIG.storageKey,JSON.stringify(state))}catch(e){}updateHud()}
+
+function lvlInfo(xp){const per=100;const l=Math.floor(xp/per)+1;return{l,pct:(xp%per)/per*100,name:CONFIG.levelNames[Math.min(l-1,CONFIG.levelNames.length-1)]}}
+function updateHud(){
+  const i=lvlInfo(state.xp);$("#lvl").textContent=i.l;$("#lvlBar").style.width=i.pct+"%";
+  $("#lvl").parentElement.title="Level "+i.l+" · "+i.name;
+  $("#xp").textContent=state.xp;$("#streak").textContent=streak;
+  $("#badgeCount").textContent=Object.keys(state.badges).length;renderBadges();
+}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("show"),2600)}
+function confetti(n=60){const c=["#4b3fd9","#14855a","#f5b301","#e8457a","#2f8bff"];for(let i=0;i<n;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=pick(c);d.style.animationDelay=Math.random()*.5+"s";document.body.appendChild(d);setTimeout(()=>d.remove(),2400)}}
+function award(id){if(state.badges[id])return;state.badges[id]=Date.now();const b=BADGES.find(x=>x.id===id);toast("Neues Abzeichen: "+b.e+" "+b.n);confetti(40);save()}
+
+function renderStart(){
+  document.title=CONFIG.title+" · Übungsseite";
+  $("#brand").innerHTML=esc(CONFIG.title)+"<small>"+esc(CONFIG.subject)+"</small>";
+  $("#eyebrow").textContent=CONFIG.subject;$("#title").textContent=CONFIG.title;$("#intro").textContent=CONFIG.intro;
+  $("#roundLen").textContent=CONFIG.roundLength;
+  $("#footer").textContent=CONFIG.teacher+" · "+CONFIG.subject;
+  $("#levels").innerHTML=Object.entries(CONFIG.levels).map(([k,v])=>`<button class="level ${state.level===k?'active':''}" data-l="${k}"><b>${v.icon} ${esc(v.name)}</b><span>${esc(v.text)} · +${v.xp} XP</span></button>`).join("");
+  document.querySelectorAll(".level").forEach(b=>b.onclick=()=>{state.level=b.dataset.l;save();renderStart()});
+  $("#missions").innerHTML=CONFIG.missions.map(m=>{const p=state.done[m.id+"-"+state.level]||0;return `<button class="mission" data-m="${m.id}"><span class="mIcon">${m.icon}</span><span><b>${esc(m.title)}</b><small>${esc(m.sub||"")}</small></span><span class="ring" style="--p:${p}" data-t="${p}%"></span></button>`}).join("");
+  document.querySelectorAll(".mission").forEach(b=>b.onclick=()=>startMission(b.dataset.m));
+  $("#cheatTitle").textContent="Spickzettel · "+CONFIG.title;
+  $("#cheat").innerHTML=CONFIG.cheatsheet.map(s=>`<h3>${esc(s.title)}</h3><table>${s.rows.map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</table>`).join("");
+  updateHud();
+}
+function renderBadges(){$("#badges").innerHTML=BADGES.map(b=>`<div class="badge ${state.badges[b.id]?'':'locked'}"><div class="e">${b.e}</div><b>${b.n}</b><small>${b.d}</small></div>`).join("")}
+
+function startMission(id){
+  const m=CONFIG.missions.find(x=>x.id===id);const pool=m[state.level]||[];
+  run={m,qs:shuffle(pool).slice(0,CONFIG.roundLength),i:0,results:[],tries:0,hint:false};
+  $("#game").hidden=false;showQ();$("#game").scrollIntoView({behavior:"smooth",block:"start"});
+}
+function header(){const lv=CONFIG.levels[state.level];return `<div class="gameHead"><div><div class="meta">${run.m.icon} ${esc(lv.name)} · Aufgabe ${run.i+1} von ${run.qs.length}</div><h2>${esc(run.m.title)}</h2></div><button class="btn ghost" id="quit">✕ Beenden</button></div><div class="dots">${run.qs.map((_,k)=>`<i class="${k<run.i?(run.results[k]?'ok':'bad'):k===run.i?'now':''}"></i>`).join("")}</div>`}
+const TYPE={gap:"Lücke füllen",choice:"Auswählen",truefalse:"Richtig oder falsch?",sort:"Sortieren"};
+function showQ(){
+  const q=run.qs[run.i];run.tries=0;run.hint=false;run.sel=null;
+  let body="";
+  if(q.type==="gap"){const parts=esc(q.q).split("___");body=`<div class="prompt">${parts[0]}<input class="blank" id="ans" autocomplete="off" aria-label="Antwort">${parts[1]||""}</div>`}
+  else if(q.type==="choice"){run.order=shuffle(q.options.map((o,k)=>k));body=`<div class="prompt">${esc(q.q)}</div><div class="choices">${run.order.map(k=>`<button class="choice" data-k="${k}">${esc(q.options[k])}</button>`).join("")}</div>`}
+  else if(q.type==="truefalse"){body=`<div class="prompt">${esc(q.q)}</div><div class="choices"><button class="choice" data-k="1">✔ Richtig</button><button class="choice" data-k="0">✘ Falsch</button></div>`}
+  else if(q.type==="sort"){run.cur=shuffle(q.items);if(run.cur.join()===q.items.join())run.cur.reverse();body=`<div class="prompt">${esc(q.q)}</div><div class="sortList" id="sortList"></div>`}
+  $("#game").innerHTML=header()+`<div class="promptCard"><span class="typeTag">${TYPE[q.type]}</span>${body}</div><div class="feedback" id="fb"></div><div class="actions"><button class="btn" id="hintBtn">💡 Tipp</button><button class="btn primary" id="check">Prüfen</button></div>`;
+  $("#quit").onclick=()=>{$("#game").hidden=true;renderStart()};
+  $("#hintBtn").onclick=()=>{run.hint=true;fb("info","💡 "+esc(q.hint||"Lies die Aufgabe noch einmal genau."))};
+  $("#check").onclick=check;
+  if(q.type==="gap"){const a=$("#ans");a.focus();a.onkeydown=e=>{if(e.key==="Enter")check()}}
+  if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{document.querySelectorAll(".choice").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");run.sel=+b.dataset.k});
+  if(q.type==="sort")drawSort();
+}
+function drawSort(){$("#sortList").innerHTML=run.cur.map((t,k)=>`<div class="sortItem"><b>${k+1}.</b><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="nach unten">▼</button></div>`).join("");
+  document.querySelectorAll(".sortItem button").forEach(b=>b.onclick=()=>{const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=run.cur.length)return;[run.cur[k],run.cur[j]]=[run.cur[j],run.cur[k]];drawSort()})}
+function fb(cls,html){const el=$("#fb");el.className="feedback "+cls;el.innerHTML=html}
+function isRight(q){
+  if(q.type==="gap"){const v=norm($("#ans").value);if(!v)return null;return q.a.some(x=>norm(x)===v)}
+  if(q.type==="choice"){if(run.sel===null)return null;return run.sel===q.a}
+  if(q.type==="truefalse"){if(run.sel===null)return null;return (run.sel===1)===q.a}
+  if(q.type==="sort")return run.cur.join("|")===q.items.join("|");
+}
+function solution(q){return q.type==="gap"?q.a[0]:q.type==="choice"?q.options[q.a]:q.type==="truefalse"?(q.a?"Richtig":"Falsch"):q.items.join(" → ")}
+function check(){
+  const q=run.qs[run.i];const r=isRight(q);
+  if(r===null){fb("info","Bitte zuerst eine Antwort eingeben oder auswählen.");return}
+  run.tries++;
+  if(r){
+    streak++;state.bestStreak=Math.max(state.bestStreak,streak);
+    let gain=CONFIG.levels[state.level].xp;if(run.tries>1||run.hint)gain=Math.round(gain/2);if(streak>=3)gain+=5;
+    state.xp+=gain;run.results[run.i]=run.tries===1;
+    fb("ok",pick(CONFIG.rightMsgs)+` <span style="float:right">+${gain} XP${streak>=3?" · 🔥 Serie!":""}</span><small>${esc(q.explain||"")}</small>`);
+    award("first");if(streak>=5)award("streak5");if(streak>=10)award("streak10");if(state.xp>=500)award("xp500");
+    $("#xp").parentElement.classList.remove("pop");void $("#xp").offsetWidth;$("#xp").parentElement.classList.add("pop");
+    save();next();
+  }else{
+    streak=0;updateHud();
+    if(run.tries<2){fb("bad",esc(pick(CONFIG.wrongMsgs))+`<small>💡 ${esc(q.hint||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse"){document.querySelectorAll(".choice.sel").forEach(b=>{b.classList.add("wrong");b.classList.remove("sel")});run.sel=null}}
+    else{run.results[run.i]=false;fb("bad",`Die Lösung ist: <b>${esc(solution(q))}</b><small>${esc(q.explain||"")}</small>`);
+      if(q.type==="choice"||q.type==="truefalse")document.querySelectorAll(".choice").forEach(b=>{const k=+b.dataset.k;if(q.type==="choice"?k===q.a:(k===1)===q.a)b.classList.add("right")});
+      next()}
+  }
+}
+function next(){const b=$("#check");b.textContent=run.i+1<run.qs.length?"Weiter →":"Auswertung";$("#hintBtn").hidden=true;
+  b.onclick=()=>{run.i++;run.i<run.qs.length?showQ():finish()};b.focus()}
+function finish(){
+  const ok=run.results.filter(Boolean).length,n=run.qs.length,pct=Math.round(ok/n*100);
+  const key=run.m.id+"-"+state.level;state.done[key]=Math.max(state.done[key]||0,pct);
+  if(pct===100)award("perfect");if(state.level==="profi"&&pct>=60)award("profi");
+  if(CONFIG.missions.every(m=>(state.done[m.id+"-basis"]||0)>=60))award("allBasis");
+  if(CONFIG.missions.every(m=>Object.keys(CONFIG.levels).every(l=>(state.done[m.id+"-"+l]||0)>=60)))award("master");
+  save();const stars=pct>=90?3:pct>=60?2:pct>=30?1:0;if(stars>=2)confetti();
+  const msg=stars===3?"Hervorragend!":stars===2?"Gut gemacht!":stars===1?"Ein Anfang – nochmal üben lohnt sich!":"Nicht aufgeben – schau in den Spickzettel und versuch es erneut.";
+  $("#game").innerHTML=`<div class="result"><div class="stars">${"★".repeat(stars)}${"☆".repeat(3-stars)}</div><h2>${msg}</h2><p>${ok} von ${n} beim ersten Versuch richtig · Level ${lvlInfo(state.xp).l} (${esc(lvlInfo(state.xp).name)})</p><div class="actions"><button class="btn primary" id="again">↻ Nochmal</button><button class="btn" id="back">Andere Mission</button></div></div>`;
+  $("#again").onclick=()=>startMission(run.m.id);$("#back").onclick=()=>{$("#game").hidden=true;renderStart();$("#missionSection").scrollIntoView({behavior:"smooth"})};
+}
+$("#cheatBtn").onclick=()=>{const s=$("#cheatSection");s.hidden=!s.hidden;if(!s.hidden)s.scrollIntoView({behavior:"smooth"})};
+$("#resetBtn").onclick=()=>{if(confirm("Wirklich den ganzen Fortschritt löschen?")){state={...fresh};streak=0;save();renderStart()}};
+renderStart();
+</script>
+</body>
+</html>
