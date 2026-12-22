@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="de">
+<head><script src="/warp-in.js?v=5"></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Klima-Galaxie</title>
+<meta name="claude:search" content="Interaktive Lerngalaxie zu Klimaanlage und Klimaservice für die KFZ-Ausbildung. Acht Planeten auf einer Umlaufbahn, dem Kältemittelkreislauf: Grundlagen, vier Expertenmissionen, Fehlerfälle und Kurzquiz. Mit Manometer-Simulator, Sternen und druckbarem Logbuch.">
+<!-- INHALT: alle Texte und Aufgaben stehen unten im Block PLANETS (Hinweise zu den Aufgabentypen dort). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--navy:#0f1d33;--navy2:#1a2f4f;--gold:#d8ad74;--gold2:#f1d9b0;--ink:#14223a;--mut:#56617a;--paper:#fffdf9;--soft:#f3eee5;--line:#ddd3c2;
+--cold:#3b9be0;--hot:#e4573d;--ok:#17704c;--okS:#dff3e8;--bad:#a83a14;--badS:#ffe9de;--btn:#1f4f91}
+*{box-sizing:border-box;min-width:0}
+html{background:linear-gradient(#0f1d33,#14294d) fixed,#0f1d33}
+body{margin:0;min-height:100vh;color:#fff;font:17px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.1;margin:0;text-wrap:balance}
+button,select,textarea,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.wrap{width:min(1120px,100% - 32px);margin:0 auto}
+[hidden]{display:none!important}
+.bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:14px 0}
+.bar a,.pill{color:var(--gold2);text-decoration:none;font-weight:700;font-size:15px;border:1px solid #d8ad7466;background:#ffffff0f;border-radius:99px;padding:9px 16px;min-height:44px;display:inline-flex;align-items:center;gap:7px}
+.bar .sp{flex:1}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body,html{background:#fff;color:#000}.bar,.noprint,#stars{display:none!important}#log .sheet{padding:0;box-shadow:none}textarea{border:0!important;padding:0!important}}
+</style>
+</head>
+<body>
+<style>
+#stars{position:fixed;inset:0;z-index:-1;pointer-events:none}#stars i{position:absolute;border-radius:50%;background:#f6e7cc;animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.2}}
+#map header{text-align:center;padding:10px 0 4px}#map h1{font-size:clamp(38px,7vw,60px)}
+#map header p{margin:10px auto 0;max-width:36em;color:#d3dcea}
+.space{position:relative;aspect-ratio:1120/600;margin-top:6px}
+.space>svg{position:absolute;inset:0;width:100%;height:100%}.space>svg.m{display:none}
+.space path.o{fill:none;stroke-width:5;stroke-linecap:round}.flow{stroke-dasharray:2 22;stroke:#fff;stroke-width:5!important;animation:fl 1.6s linear infinite}@keyframes fl{to{stroke-dashoffset:-24}}
+.pl{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-46px);width:200px;background:none;border:0;color:#fff;text-align:center;padding:0;border-radius:20px}
+.pl svg{width:104px;height:92px;display:block;margin:0 auto;overflow:visible;transition:transform .25s}.pl:hover svg{transform:scale(1.09)}
+.pl b{display:block;white-space:nowrap;font:600 19px/1.15 Fraunces,Georgia,serif;}
+.pl small{display:block;font-size:14px;color:#c9d5e8;line-height:1.3}
+.st{color:var(--gold);letter-spacing:2px;font-size:17px;line-height:1.3}.st i{font-style:normal;color:#5d7192}
+.space>svg.car{inset:auto;left:50%;top:50.5%;transform:translate(-50%,-50%);width:27%;height:auto}
+.pl span.tx{display:inline-block;background:#122442;border-radius:14px;padding:2px 10px 4px;margin-top:4px}
+.key{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:15px;color:#d3dcea;margin:0 0 26px}.key i{display:inline-block;width:26px;height:5px;border-radius:9px;vertical-align:middle;margin-right:8px}
+@media(max-width:760px){.space{aspect-ratio:auto;height:890px}.space>svg.d{display:none}.space>svg.m{display:block;top:120px;height:760px}.pl{left:var(--mx);top:calc(120px + 7.6px*var(--my));width:164px}.space>svg.car{width:210px;top:58px}.pl svg{width:88px;height:78px}.pl b{font-size:16px}.pl small{font-size:13px}.bar{gap:8px;flex-wrap:nowrap;justify-content:space-between}.bar .sp{display:none}.bar a,.bar .pill{font-size:13.5px;padding:8px 11px;white-space:nowrap}}
+</style>
+<div id="stars" aria-hidden="true"></div>
+<div class="wrap bar"><a href="/#kfz">← Lerngalaxie</a><span class="sp"></span><button class="pill" id="logBtn">Logbuch</button><span class="pill" id="hud" aria-live="polite">0 / 24 ★</span></div>
+
+<main id="map" class="wrap">
+  <header><h1>Klima-Galaxie</h1><p>Acht Planeten rund um Klimaanlage und Klimaservice. Tippe auf einen Planeten und sammle bis zu drei Sterne.</p></header>
+  <div class="space" id="space">
+    <svg class="d" viewBox="0 0 1120 600" aria-hidden="true"><path class="o" stroke="#3b9be0" d="M26 300V210Q26 120 116 120H1004Q1094 120 1094 210V300"/><path class="o" stroke="#e4573d" d="M1094 300V360Q1094 450 1004 450H116Q26 450 26 360V300"/><path class="o flow" d="M26 300V210Q26 120 116 120H1004Q1094 120 1094 210V360Q1094 450 1004 450H116Q26 450 26 360V300"/></svg>
+    <svg class="m" viewBox="0 0 360 760" preserveAspectRatio="none" aria-hidden="true"><path class="o" stroke="#3b9be0" d="M180 26H130Q82 26 82 74V680Q82 734 130 734H180"/><path class="o" stroke="#e4573d" d="M180 734H230Q278 734 278 680V74Q278 26 230 26H180"/><path class="o flow" d="M180 26H130Q82 26 82 74V680Q82 734 130 734H230Q278 734 278 680V74Q278 26 230 26H180"/></svg>
+    <svg class="car" viewBox="0 0 320 150" role="img" aria-label="Auto mit gekühltem Innenraum">
+      <defs><linearGradient id="cb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1d9b0"/><stop offset="1" stop-color="#b9874f"/></linearGradient><linearGradient id="gl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8f1ff"/><stop offset="1" stop-color="#5bb2ec"/></linearGradient></defs>
+      <ellipse cx="160" cy="136" rx="146" ry="9" fill="#0008"/>
+      <path d="M14 104Q10 74 40 68L78 62Q104 22 146 20H196Q232 20 262 62L290 68Q308 74 306 104Q304 118 290 118H28Q16 118 14 104Z" fill="url(#cb)"/>
+      <path d="M94 62Q114 32 148 31H158V62Z" fill="url(#gl)"/><path d="M168 31H194Q220 32 244 62H168Z" fill="url(#gl)"/>
+      <path d="M14 98Q160 108 306 98Q306 118 290 118H28Q16 118 14 98Z" fill="#8a6034"/>
+      <path d="M163 64V108M178 74H194" stroke="#8a6034" stroke-width="3" stroke-linecap="round"/><path d="M18 82Q28 76 42 78L38 88H16Z" fill="#fff4c9"/><path d="M292 78H304V92H294Z" fill="#e4573d"/>
+      <g fill="#17243a"><circle cx="76" cy="116" r="25"/><circle cx="246" cy="116" r="25"/></g><g fill="#cfd8e6"><circle cx="76" cy="116" r="14"/><circle cx="246" cy="116" r="14"/></g><g fill="#56617a"><circle cx="76" cy="116" r="5"/><circle cx="246" cy="116" r="5"/></g>
+      <g stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M132 38V54M125 42L139 50M139 42L125 50M196 38V54M189 42L203 50M203 42L189 50"/></g>
+    </svg>
+  </div>
+  <p class="key"><span><i style="background:var(--cold)"></i>Niederdruck</span><span><i style="background:var(--hot)"></i>Hochdruck</span><span>Die Umlaufbahn steht für den Kältemittelkreislauf.</span></p>
+</main>
+
+<style>
+.head{display:grid;grid-template-columns:150px minmax(0,1fr);gap:26px;align-items:center;padding:8px 0 26px}.head svg{width:150px;height:134px;overflow:visible}
+.head h1{font-size:clamp(32px,5.4vw,50px)}.head p{margin:10px 0 0;color:#d3dcea;max-width:44em}
+.sheet{background:var(--paper);color:var(--ink);border-radius:24px;padding:clamp(18px,3.4vw,36px);margin-bottom:22px;box-shadow:0 24px 50px -24px #000a}
+.sheet h2{font-size:28px;margin-bottom:14px}
+.know{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:16px 34px}.know h3{font-size:19px;margin-bottom:4px}.know p{margin:0}
+.warn{background:var(--badS);border-radius:14px;padding:13px 16px;margin:18px 0 0}
+.fig{background:var(--navy2);border-radius:18px;margin:20px 0 0;padding:14px;color:#fff}.fig svg{display:block;width:100%;max-width:560px;margin:0 auto}
+.fig>p{margin:10px auto 2px;max-width:40em;text-align:center;min-height:3.1em}
+.part{cursor:pointer}.part:hover .hit,.part.on .hit{stroke:var(--gold);stroke-width:4}.part:focus-visible{outline:none}.part:focus-visible .hit{stroke:#fff;stroke-width:5}.part.good .hit{stroke:#6fe0a8;stroke-width:6}.part.no .hit{stroke:#ff9d7c;stroke-width:6}
+.gs{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:560px;margin:0 auto}.needle{transition:transform .9s cubic-bezier(.3,1.4,.5,1)}
+.seg{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:12px}.seg button{border:1px solid #ffffff55;background:#ffffff14;border-radius:99px;padding:9px 15px;min-height:44px;font-weight:700;font-size:15px}.seg [aria-pressed=true]{background:var(--gold);color:var(--ink);border-color:var(--gold)}
+.fill{display:grid;gap:10px;max-width:620px;margin:0 auto}.fill div{position:relative;height:44px;border-radius:10px;background:#ffffff1c;overflow:hidden}.fill i{position:absolute;inset:0 auto 0 0;background:#2f7fc0}.fill span{position:absolute;left:14px;top:9px;font-weight:700}.fill em{position:absolute;right:14px;top:9px;font-style:normal;font-weight:800}
+.dots{display:flex;gap:6px;margin:0 0 20px}.dots i{flex:1;height:8px;border-radius:9px;background:var(--line)}.dots .now{background:var(--btn)}.dots .g{background:#2f9e6e}.dots .h{background:var(--gold)}.dots .b{background:#e08a63}
+.q{font:600 clamp(20px,3vw,25px)/1.3 Fraunces,Georgia,serif;margin:0 0 6px;max-width:34em}.sub{color:var(--mut);margin:0 0 16px;max-width:44em}
+.opts{display:grid;gap:10px;margin-top:16px}.opt{text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:13px 16px;min-height:50px;font-weight:600}.opt:hover{border-color:var(--gold)}.opt[aria-pressed=true]{border-color:var(--btn);background:#e8f0fb}.opt.good{border-color:var(--ok);background:var(--okS)}.opt.no{border-color:var(--bad);background:var(--badS)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:6px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.row b{overflow-wrap:break-word;hyphens:auto}
+select,textarea,.num{width:100%;background:#fff;border:2px solid var(--line);border-radius:12px;padding:11px 12px;min-height:48px;font-size:16px}.row.good select{border-color:var(--ok);background:var(--okS)}.row.no select{border-color:var(--bad);background:var(--badS)}
+.num{width:150px;font-size:21px;text-align:center}textarea{min-height:104px;resize:vertical;display:block}
+.srt{display:grid;grid-template-columns:28px minmax(0,1fr) 46px 46px;gap:8px;align-items:center;background:#fff;border:2px solid var(--line);border-radius:12px;padding:7px 8px 7px 12px;font-weight:600}.srt button{height:44px;border:0;border-radius:10px;background:var(--soft);font-weight:800}.srt.good{border-color:var(--ok)}.srt.no{border-color:var(--bad)}
+.act{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.btn{border:2px solid var(--line);background:#fff;color:var(--ink);border-radius:99px;padding:11px 22px;min-height:48px;font-weight:800}.btn.p{background:var(--btn);border-color:var(--btn);color:#fff}
+.fb{border-radius:14px;padding:13px 17px;margin-top:16px}.fb.ok{background:var(--okS)}.fb.bad{background:var(--badS)}.fb.tip{background:#fff3d6}.fb b{display:block}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:9px 0;cursor:pointer}.chk input{width:24px;height:24px;flex:none;accent-color:var(--ok);margin:1px 0 0}
+.end{text-align:center}.end .st{font-size:54px}.end .st i{color:var(--line)}.end .act{justify-content:center}
+label.f{display:block;font-weight:700;margin:18px 0 6px}
+@media(max-width:600px){.head{grid-template-columns:84px minmax(0,1fr);gap:16px}.head svg{width:84px;height:76px}.head p{grid-column:1/-1}.head>div{display:contents}.row{grid-template-columns:1fr}}
+</style>
+<main id="planet" class="wrap" hidden></main>
+<main id="log" class="wrap" hidden></main>
+
+<script>
+{
+/* =====================================================================
+   INHALT – hier Texte und Aufgaben ändern.
+   know: Wissen vor den Aufgaben [Überschrift, Text]     fig: "kreis" | "mano" | "menge" (Abbildung)
+   Aufgabentypen (t):
+     wahl   {q, o:[Antworten, die ERSTE ist richtig], tip, why}   (Reihenfolge wird gemischt)
+     zahl   {q, min, max, unit, tip, why}                          (richtig von min bis max)
+     folge  {q, o:[in RICHTIGER Reihenfolge], tip, why}
+     paar   {q, o:[[links, richtig], …], tip, why}
+     tippe  {q, ziel:"Bauteil-Kürzel", tip, why}
+     offen  {q, id, muster, punkte:[Kriterien]}                    (Selbstkontrolle, landet im Logbuch)
+   ===================================================================== */
+const PLANETS=[
+{id:"raumklima",n:"Raumklima",s:"Aufgaben, Sensoren, Aktoren",c:["#9fdcff","#1f6fb5"],v:"eis",
+ intro:"Was macht eine Klimaanlage eigentlich alles, und welche Teile helfen ihr dabei?",
+ know:[["Mehr als kühlen","Die Klimaanlage temperiert die Luft im Innenraum, entfeuchtet sie, wälzt sie um und reinigt sie über den Innenraumfilter."],["Der Weg der Luft","Das Gebläse drückt die Luft durch den kalten Verdampfer. Danach kann der Wärmetauscher der Heizung sie wieder erwärmen."],["Sensor","Ein Sensor misst eine Größe, zum Beispiel eine Temperatur, und meldet sie als elektrisches Signal an das Steuergerät."],["Aktor","Ein Aktor bekommt einen Befehl vom Steuergerät und führt ihn aus: Er bewegt, schaltet oder pumpt etwas."]],
+ a:[
+ {t:"wahl",q:"Im Winter ist die Frontscheibe beschlagen. Warum hilft die Klimaanlage?",o:["Sie entfeuchtet die Luft am kalten Verdampfer","Sie macht die Scheibe von außen warm","Sie saugt die Luft aus dem Innenraum ab"],tip:"Was passiert mit feuchter Luft an einer kalten Fläche?",why:"Am kalten Verdampfer kondensiert das Wasser aus der Luft. Es läuft über den Kondenswasserablauf nach draußen."},
+ {t:"folge",q:"Bringe den Weg der Luft in die richtige Reihenfolge.",o:["Außenluft oder Umluft wird angesaugt","Gebläse","Verdampfer","Wärmetauscher","Ausströmer im Innenraum"],tip:"Erst Luft bewegen, dann kühlen und trocknen, dann bei Bedarf erwärmen.",why:"Erst kühlen und entfeuchten, dann auf die Wunschtemperatur erwärmen."},
+ {t:"paar",q:"Welche Aufgabe hat welches Teil?",o:[["Gebläse","fördert die Luft in den Innenraum"],["Verdampfer","kühlt und entfeuchtet die Luft"],["Wärmetauscher","erwärmt die Luft mit warmem Kühlmittel"],["Kondenswasserablauf","leitet Wasser nach außen ab"],["Magnetventil","steuert den Kühlmittelstrom zum Wärmetauscher"],["Kompressor","saugt gasförmiges Kältemittel an und verdichtet es"],["Expansionsventil","spritzt Kältemittel dosiert in den Verdampfer ein"]],tip:"Fang mit den Teilen an, die du sicher kennst.",why:"Damit ist die Tabelle aus Aufgabe 7 deines Arbeitsblatts komplett."},
+ {t:"paar",q:"Sensor oder Aktor?",o:[["Innentemperaturfühler","Sensor"],["Gebläse","Aktor"],["Verdampfertemperatursensor","Sensor"],["Magnetventil","Aktor"],["Ausblastemperatursensor","Sensor"],["Magnetkupplung am Kompressor","Aktor"]],tip:"Misst das Teil etwas oder tut es etwas?",why:"Fühler und Sensoren messen. Gebläse, Ventil und Kupplung führen Befehle aus."},
+ {t:"offen",id:"sensoraktor",q:"Erkläre einem Azubi im 1. Jahr: Woran erkennst du einen Sensor, woran einen Aktor?",muster:"Ein Sensor erfasst eine Größe wie Temperatur oder Druck und liefert ein Signal an das Steuergerät. Ein Aktor wird vom Steuergerät angesteuert und setzt den Befehl um, zum Beispiel in eine Bewegung. Im Schaltbild hilft die Signalrichtung: zum Steuergerät hin ist es ein Sensor, vom Steuergerät weg ein Aktor.",punkte:["Sensor: misst und meldet an das Steuergerät","Aktor: bekommt einen Befehl und führt ihn aus","Ich habe je ein Beispiel genannt"]}]},
+
+{id:"kaeltekreis",n:"Kältekreis",s:"Bauteile und Zonen A bis D",c:["#8fe3dc","#147a84"],v:"ring",
+ intro:"R134a reist im Kreis und nimmt dabei Wärme aus dem Innenraum mit nach draußen.",fig:"kreis",
+ know:[["Vier Stationen","Verdichten im Kompressor, verflüssigen im Kondensator, entspannen am Expansionsventil, verdampfen im Verdampfer."],["Warum es kalt wird","Beim Verdampfen nimmt das Kältemittel Wärme aus der Luft auf. Im Kondensator gibt es sie an die Außenluft ab."],["Filter-Trockner","Er speichert flüssiges Kältemittel, filtert Schmutz und bindet Feuchtigkeit."],["Hoch- und Niederdruck","Die Grenzen sind der Kompressor und das Expansionsventil. Dazwischen liegt auf der einen Seite Hochdruck, auf der anderen Niederdruck."]],
+ a:[
+ {t:"tippe",ziel:"kond",q:"Tippe auf das Bauteil, in dem das Kältemittel flüssig wird.",tip:"Es sitzt vorn im Fahrzeug und hat einen Lüfter.",why:"Im Kondensator gibt das heiße Gas Wärme ab und verflüssigt sich."},
+ {t:"tippe",ziel:"expa",q:"Tippe auf das Bauteil, das den Druck schlagartig senkt.",tip:"Es liegt direkt vor dem Verdampfer.",why:"Am Expansionsventil entspannt sich das Kältemittel. Druck und Temperatur fallen."},
+ {t:"folge",q:"Starte beim Kompressor: Welchen Weg nimmt das Kältemittel?",o:["Kompressor","Kondensator","Filter-Trockner","Expansionsventil","Verdampfer"],tip:"Folge in der Abbildung den Pfeilen.",why:"Nach dem Verdampfer saugt der Kompressor das Gas wieder an und der Kreis beginnt neu."},
+ {t:"paar",q:"Welchen Zustand hat das Kältemittel in den Zonen?",o:[["Zone A: vor dem Kompressor","gasförmig, Niederdruck"],["Zone B: nach dem Kompressor","gasförmig, Hochdruck"],["Zone C: vor dem Expansionsventil","flüssig, Hochdruck"],["Zone D: nach dem Expansionsventil","flüssig mit Dampfanteil, Niederdruck"]],tip:"Der Kompressor ändert den Druck, der Kondensator den Zustand.",why:"Zone D ist ein feiner Nebel aus Flüssigkeit und Dampf, der im Verdampfer vollständig verdampft."},
+ {t:"paar",q:"Ordne die Beispielwerte zu.",sub:"Gerundete Richtwerte für R134a. Am Fahrzeug gelten immer die Herstellerdaten.",o:[["Zone A","1,2 bar, ca. −3 °C"],["Zone B","14 bar, ca. 65 °C"],["Zone C","14 bar, ca. 55 °C"],["Zone D","1,2 bar, ca. −7 °C"]],tip:"Direkt nach dem Verdichten ist es am heißesten, direkt nach dem Entspannen am kältesten.",why:"Zone A ist etwas wärmer als D: Das Gas wird am Ende des Verdampfers leicht überhitzt, damit sicher keine Flüssigkeit übrig bleibt."},
+ {t:"wahl",q:"Warum darf kein flüssiges Kältemittel in den Kompressor gelangen?",o:["Flüssigkeit lässt sich kaum verdichten, ein Flüssigkeitsschlag kann ihn zerstören","Flüssigkeit würde im Kompressor sofort gefrieren","Der Kompressor würde dann zu leise laufen"],tip:"Vergleiche: Luft in einer Spritze zusammendrücken und Wasser in einer Spritze zusammendrücken.",why:"Gas ist verdichtbar, Flüssigkeit praktisch nicht. Außerdem kann sie das schützende Öl abwaschen."},
+ {t:"wahl",q:"Warum haben die Serviceanschlüsse für Hoch- und Niederdruck unterschiedliche Durchmesser?",o:["Damit man die Anschlüsse nicht verwechseln kann","Damit das Öl schneller läuft","Damit beide Seiten gleich warm werden"],tip:"Was könnte passieren, wenn Hochdruck auf die falsche Leitung kommt?",why:"Bei R134a ist der Hochdruckanschluss größer als der Niederdruckanschluss. So passt jede Kupplung nur auf ihre Seite."}]},
+
+{id:"detektive",n:"Klima-Detektive",s:"Mission 1: Kunden beraten",c:["#ffd890","#c5791c"],v:"band",
+ intro:"Der letzte Service ist fünf Jahre her, die Anlage kühlt noch gut. Der Kunde fragt: „Warum soll ich etwas warten lassen, das noch funktioniert?“",
+ know:[["Kältemittel","R134a transportiert Wärme im geschlossenen Kreislauf. Es wird dabei nicht verbraucht."],["Kompressoröl","Das Öl schmiert die bewegten Teile im Kompressor und wird vom Kältemittel mitgeführt."],["Zu wenig Kältemittel","Das kann Kühlleistung und Öltransport verschlechtern. Ein Schaden ist damit möglich, aber noch nicht bewiesen."],["Fair beraten","Erst prüfen, dann empfehlen. Es zählen Symptome, Zustand und die Vorgaben des Herstellers."]],
+ a:[
+ {t:"paar",q:"Fahrzeugakte: Was ist gesichert, was ist noch zu prüfen?",o:[["Kältemittel laut Aufkleber: R134a","gesichert"],["Es gibt ein Leck","noch zu prüfen"],["Letzter Service vor 5 Jahren","gesichert"],["Der Kompressor ist beschädigt","noch zu prüfen"],["Sollfüllmenge 620 g ± 20 g","gesichert"],["Die Füllmenge im System stimmt","noch zu prüfen"]],tip:"Steht es in der Akte oder ist es eine Vermutung?",why:"Eine plausible Vermutung ist noch kein Messbefund."},
+ {t:"paar",q:"Übersetze in Kundensprache.",o:[["Kältemittel","Stoff, der die Wärme aus dem Auto nach draußen trägt"],["Kompressoröl","Schmierung für das Herz der Klimaanlage"],["Undichtigkeit","Stelle, an der etwas aus der Anlage entweicht"],["Funktionsprüfung","Test, ob die Anlage richtig kühlt"]],tip:"Welche Erklärung würde auch jemand ohne Technikwissen verstehen?",why:"Wer Fachbegriffe übersetzt, schafft Vertrauen."},
+ {t:"wahl",q:"„Nach zwei bis drei Jahren muss jede Klimaanlage grundsätzlich neu befüllt werden.“ Was sagst du dazu?",o:["Das stimmt so nicht: Zustand und Herstellervorgaben entscheiden","Das stimmt, es ist für alle Fahrzeuge vorgeschrieben","Das stimmt nur bei silbernen Autos"],tip:"Achte auf die Wörter „jede“ und „grundsätzlich“.",why:"Es gibt keine Herstellerregel, die für alle Fahrzeuge gilt. Ein Check mit offener Entscheidung ist fairer."},
+ {t:"wahl",q:"Der Kunde ist mit der Kühlung zufrieden. Was beweist das?",o:["Weder die richtige Füllmenge noch einen Defekt","Dass die Füllmenge genau stimmt","Dass kein Service mehr nötig wird"],tip:"Kann man Gramm fühlen?",why:"Auch mit zu wenig Kältemittel kann eine Anlage noch eine Zeit lang kühlen."},
+ {t:"offen",id:"empfehlung",q:"Formuliere deine Empfehlung an den Kunden in zwei bis drei Sätzen.",muster:"„Wir prüfen zuerst Funktion, Sichtzustand und Herstellervorgaben. Danach sagen wir Ihnen, ob ein Klimaservice sinnvoll ist und was er kostet. So bezahlen Sie nur, was nötig ist, und es gelangt kein Kältemittel in die Umwelt.“",punkte:["Ich schlage erst eine Prüfung vor","Ich mache keine Angst und übe keinen Druck aus","Kosten oder Umwelt kommen vor"]}]},
+
+{id:"service",n:"Service-Profis",s:"Mission 2: Ablauf planen",c:["#c9b6ff","#5b45b0"],v:"mond",
+ intro:"Ein Kollege hat die Schritte beim Klimaservice durcheinandergebracht. Bring Ordnung hinein.",
+ know:[["Rückgewinnen","Das Servicegerät entnimmt das Kältemittel kontrolliert und erfasst die Menge."],["Aufbereiten","Das Gerät reinigt das Kältemittel und scheidet Öl und Feuchtigkeit ab."],["Evakuieren","Unterdruck entfernt Luft und Feuchtigkeit aus dem System."],["Befüllen","Die vorgeschriebene Masse des richtigen Kältemittels kommt in die Anlage."]],
+ warn:"Arbeiten am Kältemittelkreislauf sind nur mit passender Qualifikation, Ausrüstung und Aufsicht erlaubt. Schutzbrille und Handschuhe tragen, für Belüftung sorgen, Kältemittel nie ins Freie ablassen.",
+ a:[
+ {t:"folge",q:"Bringe den Klimaservice in die richtige Reihenfolge.",o:["Fahrzeugdaten, Kältemittel, Sollmenge und Gerät prüfen","Vorab Funktions- und Sichtprüfung","Kältemittel rückgewinnen, Menge erfassen","Ölbilanz ermitteln","Evakuieren, Dichtheit nach Vorgabe prüfen","Mit vorgeschriebener Menge befüllen","Funktion prüfen und dokumentieren"],tip:"Daten zuerst, Dokumentation zuletzt. Evakuiert wird erst, wenn das Kältemittel draußen ist.",why:"Das entspricht den Karten C, G, B, E, D, F, A. Besteht ein Leckverdacht, wird vor dem Befüllen gezielt geprüft und repariert. Je nach Gerät und Hersteller kann der Ablauf leicht abweichen."},
+ {t:"paar",q:"Was geschieht in welcher Phase?",o:[["Rückgewinnen","Kältemittel kontrolliert entnehmen"],["Aufbereiten","Kältemittel reinigen, Öl und Feuchte abscheiden"],["Evakuieren","Luft und Feuchte mit Unterdruck entfernen"],["Befüllen","vorgeschriebene Masse einbringen"]],tip:"Der Name der Phase verrät schon viel.",why:"Aufbereitet wird im Gerät, bevor das Kältemittel wiederverwendet wird."},
+ {t:"wahl",q:"Warum verschwindet beim Evakuieren die Feuchtigkeit?",o:["Bei niedrigem Druck siedet Wasser schon bei Raumtemperatur und wird als Dampf abgesaugt","Das Wasser wird vom Öl verbrannt","Die Feuchtigkeit gefriert und bleibt im Trockner"],tip:"Auf hohen Bergen kocht Wasser schon unter 100 °C.",why:"Bleibt Feuchte im System, drohen Eis am Expansionsventil und Korrosion."},
+ {t:"wahl",q:"Der Unterdruck wird gehalten. Ist die Anlage damit sicher dicht?",o:["Nein, das ist ein Hinweis, aber kein vollständiger Nachweis","Ja, das ist der endgültige Beweis","Nein, denn Unterdruck zeigt immer ein Leck an"],tip:"Beim Evakuieren drückt höchstens etwa 1 bar von außen. Wie viel drückt im Betrieb von innen?",why:"Im Betrieb wirken viel höhere Drücke von innen. Kleine Lecks können beim Evakuieren unentdeckt bleiben."},
+ {t:"zahl",q:"Der Aufkleber nennt 620 g ± 20 g. Wie viel Gramm sind höchstens erlaubt?",min:640,max:640,unit:"g",tip:"Rechne die Toleranz oben drauf.",why:"Erlaubt sind 600 g bis 640 g. Die eingefüllten 640 g liegen genau an der oberen Grenze."},
+ {t:"wahl",q:"30 g Öl wurden abgesaugt. Wie viel frisches Öl kommt hinein?",o:["Das ergibt sich aus Herstellerdaten, Reparaturen, Ölbilanz und Geräteanweisung","Immer genau 30 g","Sicherheitshalber 60 g"],tip:"Welche Informationen fehlen dir noch?",why:"Sorte und Menge müssen stimmen. Zu viel Öl kann die Kühlleistung verschlechtern und Schäden begünstigen."}]},
+
+{id:"diagnose",n:"Diagnose-Experten",s:"Mission 3: Drücke deuten",c:["#ffb09a","#b8391f"],v:"sturm",
+ intro:"Der Werkstattleiter fragt: „Die Anzeige ist auffällig. Ist der Kompressor defekt?“ Was sagen die Messwerte wirklich?",fig:"mano",
+ know:[["Erst die Bedingungen","Außentemperatur, Drehzahl, Gebläsestufe, Umluft, Lüfter und Ansteuerung notieren. Ohne sie ist ein Druckwert kaum zu bewerten."],["Dann vergleichen","Den Sollbereich liefert der Hersteller, passend zur Außentemperatur. Die grünen Bereiche im Simulator gelten für das Beispiel bei 20 °C."],["Druckbild lesen","Ein typisches Druckbild passt fast immer zu mehreren möglichen Ursachen."]],
+ a:[
+ {t:"zahl",q:"Arbeitsblatt-Fall bei 20 °C: Stelle den Simulator auf „Arbeitsblatt“. Wie viel bar zeigt der Hochdruck?",min:4.8,max:5.2,unit:"bar",tip:"Lies die rote Uhr ab. Zwischen zwei langen Strichen liegen 5 bar.",why:"Der Hochdruck liegt bei etwa 5 bar, der Niederdruck bei etwa 0,2 bar. Bei 20 °C sollten es etwa 7 bis 14 bar und 0,6 bis 1,1 bar sein."},
+ {t:"wahl",q:"Beide Drücke sind zu niedrig und die Kühlleistung ist schwach. Was kommt infrage?",o:["Zu wenig Kältemittel oder die Magnetkupplung schließt nicht richtig","Zu viel Kältemittel im System","Der Kondensator ist verschmutzt"],tip:"Was passiert, wenn wenig da ist oder der Kompressor kaum fördert?",why:"So steht es auch in der Diagnosetabelle. Welche der beiden Ursachen vorliegt, zeigt erst die weitere Prüfung."},
+ {t:"paar",q:"Welche möglichen Ursachen passen zu welchem Druckbild?",o:[["Hochdruck normal oder zu hoch, Niederdruck zu niedrig","Expansionsventil oder Filter verstopft"],["Hochdruck normal oder zu niedrig, Niederdruck zu hoch","Expansionsventil spritzt zu viel ein oder Kompressor verdichtet schlecht"],["Beide zu niedrig","zu wenig Kältemittel oder Magnetkupplung schließt nicht"],["Beide zu hoch","zu viel Kältemittel, Kondensator verschmutzt oder Lüfter ausgefallen"]],tip:"Probiere die Druckbilder im Simulator aus.",why:"Fast jede Zeile nennt mehrere Ursachen. Die Tabelle grenzt ein, sie entscheidet nicht."},
+ {t:"wahl",q:"Übungsfahrzeug mit Niederdruck 0,6 bis 1,4 bar und Hochdruck 10 bis 17 bar: Welche Messung liegt im Bereich?",sub:"Messung A: 1,0 bar und 13 bar. Messung B: 2,7 bar und 8 bar. Die Bereiche gelten nur für dieses Übungsfahrzeug.",o:["Nur Messung A","Nur Messung B","Beide Messungen"],tip:"Prüfe jeden der vier Werte einzeln.",why:"Bei B ist der Niederdruck zu hoch und der Hochdruck zu niedrig."},
+ {t:"wahl",q:"Messung B: Darfst du sagen „Der Kompressor ist defekt“?",o:["Nein, die Drücke passen auch zu anderen Ursachen","Ja, zwei falsche Werte reichen als Beweis","Ja, wenn der Kunde einverstanden ist"],tip:"Schau in die Diagnosetabelle: Wie viele Ursachen stehen in der passenden Zeile?",why:"Auch ein Expansionsventil, das zu viel einspritzt, kann dieses Druckbild erzeugen."},
+ {t:"folge",q:"Plane eine Funktionsprüfung.",o:["Sicherheits- und Sichtprüfung","Betriebsbedingungen festlegen und notieren","Klimaanlage unter diesen Bedingungen laufen lassen","Drücke und Ausströmtemperatur messen","Mit Herstellerdaten vergleichen und dokumentieren"],tip:"Sicherheit kommt zuerst, verglichen wird am Schluss.",why:"Vor und nach dem Service unter gleichen Bedingungen messen. Nur dann ist der Vergleich fair."}]},
+
+{id:"lecksuche",n:"Lecksuche",s:"Mission 4: Rechnen und prüfen",c:["#bfeaa0","#3f8a3c"],v:"krater",
+ intro:"460 g wurden zurückgewonnen, 640 g sollen wieder hinein. Ist das schon der Beweis für ein Leck?",fig:"menge",
+ know:[["Differenz ist kein Leck","Unbekannt sind die frühere Füllmenge, die Bedingungen beim Absaugen, die Messgenauigkeit und frühere Eingriffe."],["Elektronisch suchen","Der Lecksucher spürt austretendes Kältemittel an einer Stelle auf. Der Sensor muss zum Kältemittel passen."],["Mit Prüfgas","Druckprüfung mit zugelassenem Gas nach Herstellervorgabe. Druckgrenzen beachten."],["Mit UV-Kontrastmittel","Austrittsstellen leuchten unter UV-Licht. Das Mittel muss für das System zugelassen sein."]],
+ warn:"Ist die Anlage undicht, muss das Leck vor dem Wiederbefüllen beseitigt werden. Einfach nachfüllen ist keine Lösung.",
+ a:[
+ {t:"zahl",q:"Berechne die Differenz zwischen 640 g und 460 g.",min:180,max:180,unit:"g",tip:"640 − 460",why:"Es fehlen 180 g im Vergleich zur vorgesehenen Füllung."},
+ {t:"zahl",q:"Wie viel Prozent sind das, bezogen auf 640 g?",sub:"Runde auf eine Stelle nach dem Komma.",min:28,max:28.2,unit:"%",tip:"180 geteilt durch 640, mal 100.",why:"180 ÷ 640 × 100 = 28,125 %, gerundet 28,1 %."},
+ {t:"wahl",q:"Was darfst du aus den 28,1 % sicher schließen?",o:["Es wurde weniger zurückgewonnen als vorgesehen, die Ursache ist offen","Die Anlage verliert jedes Jahr genau 5,6 %","Der Verdampfer hat ein Loch"],tip:"Weißt du, wie viel vor fünf Jahren eingefüllt wurde?",why:"Der Wert ist ein Hinweis, aber keine gemessene Leckrate."},
+ {t:"paar",q:"Welche Grenze gehört zu welchem Verfahren?",o:[["Elektronischer Lecksucher","Sensor muss zum Kältemittel passen"],["Druckprüfung mit Prüfgas","nur zugelassenes Gas und erlaubter Prüfdruck"],["UV-Suche","Kontrastmittel muss systemverträglich und vorhanden sein"],["Vakuumhalteprüfung","nur ein Hinweis, ersetzt keine gezielte Lecksuche"]],tip:"Gas, Sensor, Farbe: Welches Stichwort passt wohin?",why:"In der Praxis werden Verfahren oft kombiniert."},
+ {t:"folge",q:"Es besteht ein deutlicher Leckverdacht. Was tut der Kollege?",o:["Nicht nachfüllen, Befund dokumentieren","Leck mit geeignetem Verfahren suchen","Undichtigkeit fachgerecht beseitigen","Dichtheit erneut prüfen","Mit vorgeschriebener Menge befüllen und Funktion prüfen"],tip:"Erst suchen, dann reparieren, dann nachweisen.",why:"So bleibt das Kältemittel in der Anlage und nicht in der Umwelt."},
+ {t:"offen",id:"keinleck",q:"Die Suche zeigt kein eindeutiges Leck. Was empfiehlst du?",muster:"Ergebnis dokumentieren, Herstellerdaten beachten und ein zweites geeignetes Prüfverfahren überlegen. Ist die Anlage nach den Vorgaben dicht, kann sie mit der vorgeschriebenen Menge befüllt werden. Mit dem Kunden wird ein Kontrolltermin vereinbart.",punkte:["Befund wird dokumentiert","Weitere Prüfung oder Herstellerdaten werden genannt","Der Kunde wird informiert"]}]},
+
+{id:"konferenz",n:"Werkstattkonferenz",s:"Drei Fehlerfälle im Team",c:["#f7c6dc","#a8417a"],v:"ring",
+ intro:"Setzt euch mit vier verschiedenen Experten zusammen. Löst jeden Fall gemeinsam, vergleicht mit der Musterlösung und vergebt euch ehrlich Punkte: höchstens vier pro Fall.",
+ know:[["Entscheidung: 2 Punkte","Was macht ihr konkret? Ist das technisch richtig und vollständig?"],["Begründung: 1 Punkt","Warum? Nutzt Zahlen und Fakten aus dem Fall."],["Blick aufs Ganze: 1 Punkt","Sicherheit, Umweltschutz oder ein guter Satz für den Kunden."]],
+ a:[
+ {t:"offen",id:"fallA",q:"Fall A: Die schnelle Nachfüllung",sub:"460 g wurden zurückgewonnen, vorgesehen sind 620 g ± 20 g. Ein Azubi sagt: „Ich fülle einfach 640 g ein. Fertig.“",muster:"Nicht ungeprüft befüllen. Die Vorgabe 620 g ± 20 g beachten, den Rückgewinnungswert einordnen und bei Leckverdacht systematisch prüfen. So gelangt kein Kältemittel in die Umwelt.",punkte:["Entscheidung: nicht ungeprüft befüllen","Entscheidung: bei Verdacht zuerst Dichtheit prüfen","Begründung mit den Zahlen aus dem Fall","Sicherheit, Umwelt oder Kundenkommunikation"]},
+ {t:"offen",id:"fallB",q:"Fall B: Öl auf Vorrat",sub:"Das Gerät hat 30 g Öl abgeschieden. Ein Kollege will vorsichtshalber 60 g frisches Öl zugeben, ohne weitere Daten zu prüfen.",muster:"Nicht pauschal 60 g einfüllen. Zuerst Ölsorte, Ölbilanz, frühere Arbeiten und die Anweisung von Hersteller und Gerät prüfen. Zu viel Öl kann Kühlleistung und Kompressor beeinträchtigen.",punkte:["Entscheidung: nicht pauschal 60 g einfüllen","Entscheidung: Ölsorte und Ölbilanz nach Vorgabe klären","Begründung: Folgen von zu viel Öl","Sicherheit, Umwelt oder Kundenkommunikation"]},
+ {t:"offen",id:"fallC",q:"Fall C: Der Kompressor ist schuld",sub:"Gemessen wurden 2,7 bar Niederdruck und 8 bar Hochdruck. Der Kollege erklärt sofort den Kompressor für defekt. Außentemperatur, Betriebsbedingungen und Ansteuerung hat er nicht notiert.",muster:"Kein Bauteil allein wegen zweier Druckwerte tauschen. Bedingungen dokumentieren, Funktionsprüfung vervollständigen und die Ursachen systematisch eingrenzen. Der Kunde bezahlt sonst vielleicht ein Teil, das in Ordnung war.",punkte:["Entscheidung: Kompressor nicht sofort tauschen","Entscheidung: Funktionsprüfung vervollständigen","Begründung: mehrere Ursachen möglich, Bedingungen fehlen","Sicherheit, Umwelt oder Kundenkommunikation"]}]},
+
+{id:"abschluss",n:"Abschlusscheck",s:"Kurzquiz mit acht Fragen",c:["#fff0c2","#d59a2c"],v:"stern",
+ intro:"Zeig allein, was du kannst. Hier gibt es keine Tipps und nur einen Versuch pro Frage.",solo:1,
+ a:[
+ {t:"wahl",q:"Wo steht die fahrzeugspezifische Kältemittelfüllmenge?",o:["Auf der Fahrzeugkennzeichnung oder in den Herstellerdaten","Immer auf der Ölflasche","Auf dem Reifenlabel"],why:"Oft klebt der Aufkleber im Motorraum."},
+ {t:"wahl",q:"Wozu dient das Evakuieren?",o:["Feuchtigkeit und nicht kondensierbare Gase entfernen","Kompressoröl automatisch verdoppeln","Den Fahrzeuglüfter prüfen"],why:"Luft und Feuchte stören den Kreislauf und können Schäden verursachen."},
+ {t:"wahl",q:"Welche Aussage zum Rückgewinnungswert ist richtig?",o:["Er ist ein Hinweis, aber allein keine vollständige Leckdiagnose","Jede Minderfüllung beweist ein bestimmtes Leck","Er ist für den Service bedeutungslos"],why:"Die Ursache muss gesondert geprüft werden."},
+ {t:"wahl",q:"Wie wird das passende Kompressoröl festgelegt?",o:["Nach Herstellerdaten, Serviceverfahren und Bilanz","Nach der Farbe des Fahrzeugs","Immer nach der Ölmenge des Vorjahres"],why:"Sorte und Menge müssen zum System passen."},
+ {t:"wahl",q:"Eine Messung liegt außerhalb des Beispielbereichs. Was bedeutet das?",o:["Weitere systematische Diagnose ist erforderlich","Der Kompressor ist sicher defekt","Der Messwert muss ignoriert werden"],why:"Auffällig heißt: weiter prüfen."},
+ {t:"wahl",q:"Was gilt bei begründetem Verdacht auf eine erhebliche Undichtigkeit?",o:["Ursache prüfen und vor erneuter Befüllung beheben","Kältemittel absichtlich abblasen","Nur den Temperaturregler höher stellen"],why:"Kältemittel darf nicht in die Umwelt gelangen."},
+ {t:"wahl",q:"Was ist ein Vorteil der elektronischen Lecksuche?",o:["Undichtigkeiten können gezielt lokalisiert werden","Die genaue Restfüllmenge wird automatisch bekannt","Es ist kein geeignetes Gerät nötig"],why:"Der Sensor zeigt die Stelle, nicht die Menge."},
+ {t:"wahl",q:"Was ist eine faire Kundenberatung?",o:["„Wir prüfen den Zustand und erklären dann die sinnvollen Arbeiten.“","„Jede Anlage braucht jedes Jahr eine Neubefüllung.“","„Ihr Kompressor ist ohne Messung kaputt.“"],why:"Prüfen, erklären, dann gemeinsam entscheiden."}]}
+];
+/* Logbuch = „Mein Klimaservice-Leitfaden“: [Kürzel, Frage] */
+const LEITFADEN=[["l1","Kältemittel und Öl haben folgende Aufgaben:"],["empfehlung","Meine faire Empfehlung für den Kunden:"],["l2","Die wesentlichen Serviceschritte in richtiger Reihenfolge:"],["l3","Warum darf Öl nicht nach Gefühl ergänzt werden?"],["l4","Drei wichtige Prüfgrößen oder Randbedingungen und was Druckwerte allein nicht aussagen:"],["l5","Meine Prozentrechnung (460 g und 640 g) und warum sie noch keine Leckrate beweist:"],["l6","Drei mögliche Verfahren zur Lecksuche:"],["l7","Unser Werkstattvorschlag mit einem Satz zu Sicherheit und Umwelt:"]];
+const CHECK=["Ich kann die vier Servicephasen nennen.","Ich kann die Prozentrechnung erklären.","Ich kann eine auffällige Messung von einer sicheren Diagnose unterscheiden.","Ich kann einem Kunden eine nachvollziehbare Empfehlung geben."];
+/* ===================== Ende INHALT – ab hier Technik ===================== */
+
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const mixed=a=>{let b=mix(a),n=0;while(a.length>1&&b.every((x,i)=>x===a[i])&&n++<9)b=mix(a);return b};
+const KEY="klima-galaxie-kfz";let S={best:{},notes:{},chk:{}};
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||"{}")}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const starN=p=>p==null?0:p>=.85?3:p>=.6?2:p>=.3?1:0;
+const stars=n=>`<span class="st" role="img" aria-label="${n} von 3 Sternen">${"★".repeat(n)}<i>${"★".repeat(3-n)}</i></span>`;
+let uid=0;
+function ball(p){const k="p"+(++uid),V={
+ eis:`<path d="M22 34Q50 14 78 34Q66 42 54 36T34 40Z" fill="#fff" opacity=".85"/><path d="M28 74Q50 90 72 74Q60 68 50 74T28 74Z" fill="#fff" opacity=".7"/>`,
+ band:`<g fill="#fff"><path d="M10 38Q50 48 90 38V46Q50 56 10 46Z" opacity=".35"/><path d="M10 60Q50 70 90 60V72Q50 82 10 72Z" opacity=".25"/></g>`,
+ ring:`<path d="M10 50Q50 60 90 50V58Q50 68 10 58Z" fill="#fff" opacity=".28"/>`,
+ mond:`<g fill="#fff" opacity=".3"><circle cx="38" cy="40" r="9"/><circle cx="62" cy="62" r="13"/></g>`,
+ sturm:`<path d="M10 44Q50 54 90 44V50Q50 60 10 50Z" fill="#fff" opacity=".28"/><ellipse cx="60" cy="64" rx="15" ry="8" fill="#ffe3c9" opacity=".8"/><ellipse cx="60" cy="64" rx="8" ry="4" fill="${p.c[1]}"/>`,
+ krater:`<g fill="#0003"><circle cx="38" cy="38" r="8"/><circle cx="64" cy="48" r="11"/><circle cx="42" cy="68" r="10"/><circle cx="70" cy="74" r="5"/></g>`,
+ stern:`<path d="M50 28L56 43L72 44L60 55L64 70L50 62L36 70L40 55L28 44L44 43Z" fill="#fff" opacity=".85"/>`}[p.v];
+ return `<svg viewBox="0 0 112 100" aria-hidden="true"><defs><radialGradient id="${k}" cx=".34" cy=".28" r=".85"><stop offset="0" stop-color="${p.c[0]}"/><stop offset="1" stop-color="${p.c[1]}"/></radialGradient><clipPath id="c${k}"><circle cx="50" cy="50" r="38"/></clipPath></defs><g transform="translate(6)">
+ ${p.v==="ring"?`<path d="M14 62A56 15 -14 0 1 86 36" fill="none" stroke="${p.c[0]}" stroke-width="5" opacity=".6"/>`:""}
+ <circle cx="50" cy="50" r="38" fill="#0f1d33"/><g clip-path="url(#c${k})"><rect width="100" height="100" fill="url(#${k})"/>${V}<path d="M92 8A56 56 0 0 1 24 94H100V0Z" fill="#0a1426" opacity=".28"/></g>
+ ${p.v==="ring"?`<path d="M14 62C-14 82 30 82 62 68S114 30 86 36" fill="none" stroke="${p.c[0]}" stroke-width="6" stroke-linecap="round"/>`:""}${p.v==="mond"?`<circle cx="94" cy="20" r="9" fill="#efe8ff"/><circle cx="97" cy="22" r="6" fill="#b7a5e8"/>`:""}</g></svg>`}
+
+/* ---------- Karte ---------- */
+const POS=[[14.5,20,23,8],[38,20,23,33],[62,20,23,58],[85.5,20,23,83],[85.5,75,77,83],[62,75,77,58],[38,75,77,33],[14.5,75,77,8]];
+function drawMap(){$$(".pl").forEach(e=>e.remove());
+ $("#space").insertAdjacentHTML("beforeend",PLANETS.map((p,i)=>`<button class="pl" data-go="${p.id}" style="--x:${POS[i][0]}%;--y:${POS[i][1]}%;--mx:${POS[i][2]}%;--my:${POS[i][3]}">${ball(p)}<span class="tx"><b>${i+1}. ${esc(p.n)}</b><small>${esc(p.s)}</small>${stars(starN(S.best[p.id]))}</span></button>`).join(""));
+ $$(".pl").forEach(b=>b.onclick=()=>location.hash=b.dataset.go);hud()}
+function hud(){$("#hud").textContent=PLANETS.reduce((s,p)=>s+starN(S.best[p.id]),0)+" / "+PLANETS.length*3+" ★"}
+
+/* ---------- Abbildungen ---------- */
+const TEILE={komp:["Kompressor","Saugt gasförmiges Kältemittel an und verdichtet es. Druck und Temperatur steigen."],kond:["Kondensator","Gibt Wärme an die Außenluft ab. Das Gas wird flüssig."],trock:["Filter-Trockner","Speichert flüssiges Kältemittel, filtert Schmutz und bindet Feuchtigkeit."],expa:["Expansionsventil","Dosiert das Kältemittel in den Verdampfer. Druck und Temperatur fallen."],verd:["Verdampfer","Das Kältemittel verdampft und nimmt Wärme auf. Die Luft wird kalt und trocken."]};
+function kreis(names){const part=(id,g,x,y,a)=>`<g class="part" data-p="${id}" tabindex="0" role="button" aria-label="${names?TEILE[id][0]:"Bauteil"}">${g}${names?`<text x="${x}" y="${y}" text-anchor="${a||"middle"}" fill="#fff" font-size="18" font-weight="700">${TEILE[id][0]}</text>`:""}</g>`;
+ const zone=(l,x,y)=>`<circle cx="${x}" cy="${y}" r="15" fill="#fff"/><text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="800" fill="#14223a">${l}</text>`;
+ return `<svg viewBox="0 0 480 440" role="group" aria-label="Kältemittelkreislauf"><g fill="none" stroke-width="10" stroke-linejoin="round"><path stroke="#3b9be0" d="M410 215V85H70V215"/><path stroke="#e4573d" d="M70 215V350H410V215"/></g><path d="M410 215V85H70V350H410V215" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="3 21" stroke-linecap="round" style="animation:fl 1.4s linear infinite"/>
+ <g fill="#fff"><path d="M135 85l16-9v18z"/><path d="M345 350l-16-9v18z"/></g>
+ ${part("verd",`<rect class="hit" x="180" y="44" width="130" height="82" rx="8" fill="#cfeaff"/><path d="M194 60H296M194 76H296M194 92H296M194 108H296" stroke="#3b9be0" stroke-width="6" stroke-linecap="round"/>`,245,30)}
+ ${part("komp",`<rect class="hit" x="28" y="180" width="84" height="72" rx="14" fill="#c8d3e2"/><circle cx="70" cy="216" r="24" fill="#5b6d88"/><circle cx="70" cy="216" r="10" fill="#c8d3e2"/>`,122,206,"start")}
+ ${part("kond",`<rect class="hit" x="136" y="306" width="150" height="88" rx="8" fill="#ffd3c6"/><path d="M150 322H272M150 338H272M150 362H272M150 378H272" stroke="#e4573d" stroke-width="6" stroke-linecap="round"/><circle cx="211" cy="350" r="30" fill="#14223a" opacity=".85"/><path d="M211 350Q196 330 211 324Q222 334 211 350Q232 336 236 351Q226 361 211 350Q214 372 200 374Q193 360 211 350" fill="#fff"/>`,211,418)}
+ ${part("trock",`<rect class="hit" x="352" y="312" width="42" height="80" rx="16" fill="#e8edf4"/><rect x="362" y="304" width="22" height="12" rx="3" fill="#8fa0b8"/><rect x="359" y="346" width="28" height="34" rx="9" fill="#e4573d" opacity=".7"/>`,373,418)}
+ ${part("expa",`<circle class="hit" cx="410" cy="215" r="34" fill="#f1d9b0"/><path d="M392 199H428L392 231H428Z" fill="#8a6034"/>`,366,246,"end")}
+ ${zone("A",70,130)}${zone("B",70,302)}${zone("C",410,282)}${zone("D",410,140)}</svg>`}
+const FAELLE={ok:["Intakt",.9,11,"Beide Drücke liegen im Beispielbereich für 20 °C."],ab:["Arbeitsblatt",.2,5,"Der Fall aus deinem Arbeitsblatt, gemessen bei 20 °C. Lies beide Uhren ab."],zu:["Ventil verstopft",.3,15.5,"Im Verdampfer kommt wenig an: Niederdruck zu niedrig, Hochdruck normal bis zu hoch. Auch ein verstopfter Filter passt dazu."],auf:["Messung B",2.7,8,"Niederdruck zu hoch, Hochdruck eher niedrig. Möglich sind ein Expansionsventil, das zu viel einspritzt, oder ein Kompressor, der schlecht verdichtet."],voll:["Kondensator verschmutzt",2.2,21,"Die Wärme kommt nicht weg, beide Drücke sind zu hoch. Zu viel Kältemittel oder ein ausgefallener Lüfter sehen ähnlich aus."]};
+const ang=(v,m)=>-135+v/m*270,pt=(a,r)=>{a=(a-90)*Math.PI/180;return[(100+r*Math.cos(a)).toFixed(1),(100+r*Math.sin(a)).toFixed(1)]};
+function uhr(id,name,m,big,small,lo,hi,col){let t="";for(let v=0;v<=m+.001;v+=small){const b=Math.abs(v/big-Math.round(v/big))<.001,a=ang(v,m),[x,y]=pt(a,77),[X,Y]=pt(a,b?65:71);t+=`<path d="M${x} ${y}L${X} ${Y}" stroke="#14223a" stroke-width="${b?2.4:1}"/>`;if(b){const[q,r]=pt(a,53);t+=`<text x="${q}" y="${+r+5}" text-anchor="middle" font-size="14" font-weight="700" fill="#14223a">${Math.round(v)}</text>`}}
+ const[a,b]=pt(ang(lo,m),82),[c,d]=pt(ang(hi,m),82);
+ return `<svg viewBox="0 0 200 224" role="img" aria-label="Manometer ${name}"><circle cx="100" cy="100" r="98" fill="${col}"/><circle cx="100" cy="100" r="89" fill="#f7fbff"/><path d="M${a} ${b}A82 82 0 0 1 ${c} ${d}" fill="none" stroke="#3fae73" stroke-width="9"/>${t}<text x="100" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#56617a">bar</text><g class="needle" id="${id}" style="transform-origin:100px 100px;transform:rotate(-135deg)"><path d="M96 112L100 30L104 112Z" fill="#14223a"/><circle cx="100" cy="100" r="8" fill="#56617a"/></g><text x="100" y="219" text-anchor="middle" font-size="17" font-weight="700" fill="#fff">${name}</text></svg>`}
+function figure(k){
+ if(k==="kreis")return `<div class="fig" id="fig">${kreis(1)}<p id="figT">Tippe auf ein Bauteil. Rot ist Hochdruck, Blau ist Niederdruck.</p></div>`;
+ if(k==="mano")return `<div class="fig" id="fig"><div class="gs">${uhr("nN","Niederdruck",4,1,.2,.6,1.1,"#3b9be0")}${uhr("nH","Hochdruck",25,5,1,7,14,"#e4573d")}</div><div class="seg">${Object.entries(FAELLE).map(([i,f])=>`<button data-f="${i}" aria-pressed="false">${f[0]}</button>`).join("")}</div><p id="figT"></p></div>`;
+ if(k==="menge")return `<div class="fig" id="fig"><div class="fill"><div><i style="width:71.875%"></i><span>Zurückgewonnen</span><em>460 g</em></div><div><i style="width:96.875%"></i><span>Aufkleber (± 20 g)</span><em>620 g</em></div><div><i style="width:100%"></i><span>Neue Füllung</span><em>640 g</em></div></div></div>`;
+ return ""}
+function keyBtn(e,f){e.onclick=f;e.onkeydown=x=>{if(x.key==="Enter"||x.key===" "){x.preventDefault();f()}}}
+function wireFig(k){
+ if(k==="kreis")$$("#fig .part").forEach(g=>keyBtn(g,()=>{$$("#fig .part").forEach(x=>x.classList.toggle("on",x===g));const t=TEILE[g.dataset.p];$("#figT").textContent=t[0]+": "+t[1]}));
+ if(k==="mano"){const set=i=>{const f=FAELLE[i];$("#nN").style.transform=`rotate(${ang(f[1],4)}deg)`;$("#nH").style.transform=`rotate(${ang(f[2],25)}deg)`;$("#figT").textContent=f[3];$$("#fig [data-f]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===i))};$$("#fig [data-f]").forEach(b=>b.onclick=()=>set(b.dataset.f));set("ok")}}
+
+/* ---------- Planet ---------- */
+let P,R;
+function openPlanet(id){P=PLANETS.find(p=>p.id===id);R={i:0,res:[]};const i=PLANETS.indexOf(P);
+ $("#planet").innerHTML=`<button class="pill" id="toMap">← Zur Karte</button><div class="head">${ball(P)}<div><h1>${i+1}. ${esc(P.n)}</h1><p>${esc(P.intro)}</p></div></div>
+ ${P.know?`<section class="sheet"><h2>${P.id==="konferenz"?"So gibt es Punkte":"Das musst du wissen"}</h2><div class="know">${P.know.map(k=>`<div><h3>${esc(k[0])}</h3><p>${esc(k[1])}</p></div>`).join("")}</div>${P.warn?`<p class="warn"><b>Achtung:</b> ${esc(P.warn)}</p>`:""}${figure(P.fig)}</section>`:""}<section class="sheet" id="task" style="scroll-margin-top:12px"></section>`;
+ $("#toMap").onclick=()=>location.hash="karte";wireFig(P.fig);task()}
+const dots=()=>`<div class="dots" role="img" aria-label="Aufgabe ${R.i+1} von ${P.a.length}">${P.a.map((_,k)=>`<i class="${k===R.i?"now":R.res[k]==null?"":R.res[k]>=.99?"g":R.res[k]>0?"h":"b"}"></i>`).join("")}</div>`;
+function fb(c,h,t){let e=$("#fb");e.className="fb "+c;e.innerHTML=`<b>${h}</b>${t?esc(t):""}`}
+function task(){const q=P.a[R.i];R.tries=0;R.tip=0;R.done=0;R.sel=null;let h="";
+ if(q.t==="wahl"){R.o=mix(q.o);h=`<div class="opts">${R.o.map((o,k)=>`<button class="opt" data-k="${k}" aria-pressed="false">${esc(o)}</button>`).join("")}</div>`}
+ if(q.t==="zahl")h=`<p style="margin:16px 0 0"><input class="num" id="num" inputmode="decimal" autocomplete="off" aria-label="Deine Antwort in ${esc(q.unit)}"> <b>${esc(q.unit)}</b></p>`;
+ if(q.t==="folge"){R.o=mixed(q.o);h=`<div class="opts" id="srt"></div>`}
+ if(q.t==="paar"){R.l=mix(q.o);const r=mix([...new Set(q.o.map(x=>x[1]))]);h=`<div style="margin-top:8px">${R.l.map((x,k)=>`<div class="row"><b>${esc(x[0])}</b><select id="m${k}" aria-label="${esc(x[0])}"><option value="">Bitte wählen</option>${r.map(y=>`<option>${esc(y)}</option>`).join("")}</select></div>`).join("")}</div>`}
+ if(q.t==="tippe")h=`<div class="fig" id="tap">${kreis(0)}</div>`;
+ if(q.t==="offen")h=`<textarea id="txt" aria-label="Deine Antwort" placeholder="Schreibe hier deine Antwort">${esc(S.notes[q.id]||"")}</textarea><div id="own"></div>`;
+ $("#task").innerHTML=dots()+`<p class="q">${esc(q.q)}</p>${q.sub?`<p class="sub">${esc(q.sub)}</p>`:""}${h}<div id="fb" aria-live="polite"></div><div class="act"><button class="btn p" id="go">${q.t==="offen"?"Mit Musterlösung vergleichen":"Prüfen"}</button>${q.tip&&!P.solo?`<button class="btn" id="tip">Tipp</button>`:""}</div>`;
+ if(q.t==="folge")drawSort();
+ $$(".opt").forEach(b=>b.onclick=()=>{if(R.done)return;R.sel=+b.dataset.k;$$(".opt").forEach(x=>x.setAttribute("aria-pressed",x===b))});
+ $$("#tap .part").forEach(g=>keyBtn(g,()=>{if(R.done)return;R.sel=g.dataset.p;$$("#tap .part").forEach(x=>x.classList.toggle("on",x===g))}));
+ if(q.t==="zahl")$("#num").onkeydown=e=>{if(e.key==="Enter")$("#go").click()};
+ if(q.t==="offen")$("#txt").oninput=e=>{S.notes[q.id]=e.target.value;save()};
+ $("#go").onclick=q.t==="offen"?own:check;if($("#tip"))$("#tip").onclick=()=>{R.tip=1;fb("tip","Tipp",q.tip)}}
+function drawSort(m){$("#srt").innerHTML=R.o.map((t,k)=>`<div class="srt ${m?(t===m[k]?"good":"no"):""}"><span>${k+1}.</span><span>${esc(t)}</span><button data-k="${k}" data-d="-1" aria-label="${esc(t)} nach oben">▲</button><button data-k="${k}" data-d="1" aria-label="${esc(t)} nach unten">▼</button></div>`).join("");
+ $$("#srt button").forEach(b=>b.onclick=()=>{if(R.done)return;const k=+b.dataset.k,j=k+ +b.dataset.d;if(j<0||j>=R.o.length)return;[R.o[k],R.o[j]]=[R.o[j],R.o[k]];drawSort();$(`#srt [data-k="${j}"][data-d="${b.dataset.d}"]`).focus()})}
+function check(){const q=P.a[R.i];let ok,sol="";
+ if(q.t==="wahl"){if(R.sel===null)return fb("tip","Wähle zuerst eine Antwort.");ok=R.o[R.sel]===q.o[0];sol=q.o[0]}
+ if(q.t==="zahl"){const s=$("#num").value.trim().replace(/[^\d,.\-]/g,"").replace(",",".");if(!s||isNaN(+s))return fb("tip","Gib zuerst eine Zahl ein.");ok=+s>=q.min-1e-9&&+s<=q.max+1e-9;const m=q.min===q.max?q.min:Math.round((q.min+q.max)*5)/10;sol=String(m).replace(".",",")+" "+q.unit}
+ if(q.t==="folge"){ok=R.o.every((x,k)=>x===q.o[k]);drawSort(q.o)}
+ if(q.t==="paar"){const v=R.l.map((x,k)=>$("#m"+k).value);if(v.some(x=>!x))return fb("tip","Ordne zuerst alles zu.");ok=true;R.l.forEach((x,k)=>{const g=v[k]===x[1];ok=ok&&g;$("#m"+k).parentNode.className="row "+(g?"good":"no")})}
+ if(q.t==="tippe"){if(!R.sel)return fb("tip","Tippe zuerst auf ein Bauteil.");ok=R.sel===q.ziel;sol=TEILE[q.ziel][0]}
+ R.tries++;
+ if(ok){R.res[R.i]=R.tries===1&&!R.tip?1:R.tries===1?.75:.5;mark(q,1);fb("ok","Richtig!",q.why);return next()}
+ if(R.tries<2&&!P.solo){mark(q,0);return fb("bad","Noch nicht ganz. Du hast noch einen Versuch.",q.tip)}
+ R.res[R.i]=0;mark(q,0);R.done=1;
+ if(q.t==="wahl")$$(".opt").forEach(b=>{if(R.o[+b.dataset.k]===q.o[0])b.classList.add("good")});
+ if(q.t==="tippe")$(`#tap [data-p="${q.ziel}"]`).classList.add("good");
+ if(q.t==="folge"){R.o=[...q.o];drawSort(q.o);sol="siehe oben, jetzt richtig sortiert"}
+ if(q.t==="paar"){R.l.forEach((x,k)=>{$("#m"+k).value=x[1];$("#m"+k).parentNode.className="row good"});sol="siehe oben, jetzt richtig zugeordnet"}
+ fb("bad","Lösung: "+esc(sol),q.why);next()}
+function mark(q,g){const c=g?"good":"no";if(q.t==="wahl")$$(".opt")[R.sel].classList.add(c);if(q.t==="tippe")$(`#tap [data-p="${R.sel}"]`).classList.add(c)}
+function next(){R.done=1;$$("#task select,#num").forEach(e=>e.disabled=true);if($("#tip"))$("#tip").remove();const b=$("#go");b.textContent=R.i+1<P.a.length?"Weiter":"Zum Ergebnis";b.onclick=()=>{R.i++;R.i<P.a.length?task():end();$("#task").scrollIntoView()};b.focus({preventScroll:true})}
+function own(){const q=P.a[R.i];if($("#txt").value.trim().length<15)return fb("tip","Schreibe zuerst deine eigene Antwort.");$("#fb").className="";$("#fb").textContent="";
+ $("#own").innerHTML=`<div class="fb tip"><b>Musterlösung</b>${esc(q.muster)}</div><p style="margin:16px 0 4px"><b>Was davon steht in deiner Antwort? Hake ehrlich ab.</b></p>${q.punkte.map((p,k)=>`<label class="chk"><input type="checkbox" id="k${k}"><span>${esc(p)}</span></label>`).join("")}`;
+ const n=()=>q.punkte.filter((_,k)=>$("#k"+k).checked).length;const upd=()=>{R.res[R.i]=n()/q.punkte.length};$$("#own input").forEach(e=>e.onchange=upd);upd();next();R.done=0}
+function end(){const p=R.res.reduce((a,b)=>a+b,0)/P.a.length,n=starN(p);S.best[P.id]=Math.max(S.best[P.id]||0,p);save();hud();
+ const i=PLANETS.indexOf(P),N=PLANETS[i+1],pts=Math.round(R.res.reduce((a,b,k)=>a+b*(P.a[k].punkte||[]).length,0));
+ const t=P.id==="konferenz"?`Ihr habt ${pts} von 12 Gruppenpunkten.`:`${R.res.filter(x=>x>=.99).length} von ${P.a.length} Aufgaben sofort richtig.`;
+ $("#task").innerHTML=`<div class="end">${stars(n)}<h2>${["Schau dir das Wissen oben noch einmal an.","Der Anfang ist gemacht.","Gut gearbeitet!","Meisterhaft!"][n]}</h2><p>${t} Dein bestes Ergebnis bleibt gespeichert.</p><div class="act">${N?`<button class="btn p" id="nx">Weiter zu ${esc(N.n)}</button>`:`<button class="btn p" id="nx">Zum Logbuch</button>`}<button class="btn" id="re">Noch einmal</button><button class="btn" id="mp">Zur Karte</button></div></div>`;
+ $("#nx").onclick=()=>location.hash=N?N.id:"logbuch";$("#re").onclick=()=>openPlanet(P.id);$("#mp").onclick=()=>location.hash="karte"}
+
+/* ---------- Logbuch ---------- */
+function openLog(){$("#log").innerHTML=`<div class="noprint"><button class="pill" id="lm">← Zur Karte</button></div><section class="sheet" style="margin-top:18px"><h2 style="font-size:34px">Mein Klimaservice-Leitfaden</h2><p class="sub">Notiere die wichtigsten Aussagen in eigenen Worten. Alles bleibt nur auf diesem Gerät gespeichert.</p>${LEITFADEN.map(l=>`<label class="f" for="n-${l[0]}">${esc(l[1])}</label><textarea id="n-${l[0]}">${esc(S.notes[l[0]]||"")}</textarea>`).join("")}<h2 style="margin:32px 0 6px">Check vor der Abgabe</h2>${CHECK.map((c,k)=>`<label class="chk"><input type="checkbox" id="c${k}" ${S.chk[k]?"checked":""}><span>${esc(c)}</span></label>`).join("")}
+ <div class="act noprint"><button class="btn p" id="pr">Drucken</button><button class="btn" id="cp">Text kopieren</button><button class="btn" id="rs">Alles zurücksetzen</button></div><div class="noprint" id="lf" aria-live="polite"></div></section>`;
+ const fit=e=>{e.style.height="auto";e.style.height=Math.max(104,e.scrollHeight+4)+"px"};
+ LEITFADEN.forEach(l=>{const e=$("#n-"+l[0]);fit(e);e.oninput=()=>{S.notes[l[0]]=e.value;fit(e);save()}});CHECK.forEach((_,k)=>$("#c"+k).onchange=e=>{S.chk[k]=e.target.checked;save()});
+ $("#lm").onclick=()=>location.hash="karte";$("#pr").onclick=()=>print();
+ $("#cp").onclick=async()=>{const t="Mein Klimaservice-Leitfaden\n\n"+LEITFADEN.map(l=>l[1]+"\n"+(S.notes[l[0]]||"–")).join("\n\n");let m="Kopiert.";try{await navigator.clipboard.writeText(t)}catch(e){m="Kopieren hat nicht geklappt. Markiere den Text bitte von Hand."}$("#lf").className="fb tip noprint";$("#lf").textContent=m};
+ $("#rs").onclick=()=>{$("#lf").className="fb bad noprint";$("#lf").innerHTML=`<b>Wirklich alle Sterne und Notizen auf diesem Gerät löschen?</b><div class="act" style="margin-top:10px"><button class="btn" id="ry">Ja, löschen</button><button class="btn p" id="rn">Abbrechen</button></div>`;$("#rn").onclick=openLog;$("#ry").onclick=()=>{S={best:{},notes:{},chk:{}};save();hud();openLog()}}}
+
+function route(){const h=location.hash.slice(1),p=PLANETS.some(x=>x.id===h),l=h==="logbuch";$("#map").hidden=p||l;$("#planet").hidden=!p;$("#log").hidden=!l;if(p)openPlanet(h);else if(l)openLog();else drawMap();hud();scrollTo(0,0)}
+$("#logBtn").onclick=()=>location.hash="logbuch";addEventListener("hashchange",route);
+$("#stars").innerHTML=Array.from({length:70},()=>{const s=1+Math.random()*2.2;return `<i style="left:${Math.random()*100}%;top:${Math.random()*100}%;width:${s}px;height:${s}px;opacity:${.3+Math.random()*.6};animation-delay:${-Math.random()*4}s"></i>`}).join("");
+route();
+}
+</script>
+</body>
+</html>
